@@ -42,7 +42,7 @@
 
 ### 完整 2 分钟高清实录视频（GitHub 原生在线播放）
 
-https://github.com/user-attachments/assets/5ab9343f-22e7-4e2c-8f1f-6cb4375eb5ea
+https://github.com/user-attachments/assets/3d76c6ae-830c-4599-b796-9ce54b911215
 
 <details>
 <summary>展开查看：快速动图预览（GIF）与本地离线 MP4 链接</summary>

@@ -485,3 +485,9 @@ TBwwZ76SmH3V9CDunsovefjLkShs69AaGm
 3. **CN 域 `xy-tt` 粘性门禁**：服务端对 CN 域新账号或非历史绑定设备存在 `(account, device_id)` 粘性发券策略（`/api/sc/tt` 可能返回空 `ts`），业务调用支持跳过或显式传入既有 `xy-tt`。
 4. **未接入的扩展设备上报表**：APK 中声明的 `update_device`、`regist/v3`、`uginfo`、`device_params_info` 与 `dvf/vat/android` 目前尚未接入默认激活链；笔记详情目前走 `imagefeed` / `feed`，尚未封装 `detailfeed/preload`。
 5. **合规与免责声明**：本项目代码与文档仅用于**移动应用协议安全研究、逆向工程学习与安全防御体系分析**。文档及测试中出现的所有设备 ID、账号 ID、会话令牌、手机号与代理地址均为**合成占位符或脱敏样本**。严禁将本项目用于批量滥用、数据非法抓取、规避平台风控、侵犯隐私或任何违反法律法规及平台服务条款的行为，使用者需自行承担相应法律责任。
+
+---
+
+## 友链
+
+- [LINUX DO](https://linux.do/) — 感谢社区提供的帮助与支持。

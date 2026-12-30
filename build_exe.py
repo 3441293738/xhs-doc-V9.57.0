@@ -61,6 +61,9 @@ EXTRA_HIDDEN_IMPORTS = (
     "socks",
     "sockshandler",
     "cryptography",
+    "cryptography.x509",
+    "cryptography.hazmat.primitives.padding",
+    "cryptography.hazmat.primitives.serialization",
     "cryptography.hazmat.primitives.ciphers",
     "cryptography.hazmat.primitives.ciphers.aead",
     "cryptography.hazmat.primitives.asymmetric.x25519",
@@ -178,7 +181,30 @@ def _smoke_test_exe(exe_path: Path) -> None:
                 ims = json.loads(r.read().decode("utf-8"))
                 checks.append(("GET /api/im/schema", ims.get("ok") is True and int(ims.get("message_count") or 0) >= 25, f"messages={ims.get('message_count')}"))
 
-            # 6. Writable dynamic/ created in isolated temp folder
+            # 6. PureTinySigner ECDH + x-mini-s1 mode0 + shield dry-run signing inside frozen EXE
+            dry_req = urllib.request.Request(
+                f"{base}/api/xhs/call",
+                data=json.dumps({
+                    "method": "GET",
+                    "url": "https://edith.xiaohongshu.com/api/sns/v1/system_service/config?launchtimes=1",
+                    "guest_mode": True,
+                    "sign_mode": "pure",
+                    "dry_run": True,
+                }).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(dry_req, timeout=10.0) as r:
+                dry = json.loads(r.read().decode("utf-8"))
+                hdrs = dry.get("request_headers") or {}
+                has_mini = all(hdrs.get(k) for k in ("x-mini-mua", "x-mini-s1", "x-mini-sig", "shield"))
+                checks.append((
+                    "POST /api/xhs/call (pure ECDH dry-run)",
+                    dry.get("ok") is True and dry.get("dry_run") is True and has_mini,
+                    f"ok={dry.get('ok')} err={dry.get('error') or 'none'} shield_len={len(hdrs.get('shield') or '')}",
+                ))
+
+            # 7. Writable dynamic/ created in isolated temp folder
             checks.append(("isolated dynamic/ created", (data_dir / "sessions").is_dir(), str(data_dir)))
 
             failed = [c for c in checks if not c[1]]

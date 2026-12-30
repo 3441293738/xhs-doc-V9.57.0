@@ -56,6 +56,12 @@ import xhs_xminimua_tail as MT  # noqa: E402
 import xhs_xminis1 as S1  # noqa: E402
 import xhs_xminis2 as S2  # noqa: E402
 import xhs_xminisig as SIG  # noqa: E402
+try:
+    import xhs_tiny_ecdh as _TINY_ECDH  # noqa: E402
+    _TINY_ECDH_IMPORT_ERROR: str | None = None
+except Exception as _ecdh_exc:  # pragma: no cover - optional / dependency error
+    _TINY_ECDH = None
+    _TINY_ECDH_IMPORT_ERROR = repr(_ecdh_exc)
 
 TOOLS = _ROOT / "dynamic" / "tools"
 
@@ -150,18 +156,40 @@ def default_keys() -> tuple[bytes, bytes, bytes, bytes]:
     return normalize_keys((k32, key16, iv16))
 
 
-def ecdh_available() -> dict:
-    """Inspect whether the parallel-task xhs_tiny_ecdh module is present."""
-    path = _HERE / "xhs_tiny_ecdh.py"
-    info = {"path": str(path), "exists": path.exists(), "generate_session_keys": False}
-    if not path.exists():
-        return info
+def _import_tiny_ecdh():
+    """Import xhs_tiny_ecdh in both source trees and frozen (PyInstaller/Nuitka) bundles."""
+    global _TINY_ECDH, _TINY_ECDH_IMPORT_ERROR
+    if _TINY_ECDH is not None:
+        return _TINY_ECDH, None
     try:
         mod = __import__("xhs_tiny_ecdh")
-        fn = getattr(mod, "generate_session_keys", None)
-        info["generate_session_keys"] = callable(fn)
-    except Exception as exc:  # pragma: no cover - depends on external module
-        info["import_error"] = repr(exc)
+        _TINY_ECDH = mod
+        _TINY_ECDH_IMPORT_ERROR = None
+        return mod, None
+    except Exception as exc:  # pragma: no cover - depends on external module / deps
+        _TINY_ECDH_IMPORT_ERROR = repr(exc)
+        return None, _TINY_ECDH_IMPORT_ERROR
+
+
+def ecdh_available() -> dict:
+    """Inspect whether the xhs_tiny_ecdh module is importable and complete.
+
+    Works in both source checkouts (loose ``scripts/xhs_tiny_ecdh.py``) and
+    frozen bundles (PyInstaller PYZ / Nuitka / ``.pyc``) where loose ``.py``
+    source files do not exist on disk beside ``__file__``.
+    """
+    path = _HERE / "xhs_tiny_ecdh.py"
+    mod, err = _import_tiny_ecdh()
+    mod_file = getattr(mod, "__file__", None) if mod is not None else None
+    fn = getattr(mod, "generate_session_keys", None) if mod is not None else None
+    info = {
+        "path": str(mod_file or path),
+        "exists": bool(mod is not None or path.exists()),
+        "frozen": bool(getattr(sys, "frozen", False)),
+        "generate_session_keys": callable(fn),
+    }
+    if err:
+        info["import_error"] = err
     return info
 
 
@@ -169,10 +197,14 @@ def generate_ecdh_keys() -> tuple[bytes, bytes, bytes, bytes]:
     """Generate fresh session keys with xhs_tiny_ecdh if it is available."""
     info = ecdh_available()
     if not info.get("generate_session_keys"):
+        detail = (
+            "import_error=%s" % info["import_error"]
+            if info.get("import_error")
+            else "path=%s exists=%s" % (info["path"], info["exists"])
+        )
         raise RuntimeError(
-            "xhs_tiny_ecdh.generate_session_keys() is not available yet "
-            "(path=%s exists=%s)" % (info["path"], info["exists"]))
-    mod = __import__("xhs_tiny_ecdh")
+            "xhs_tiny_ecdh.generate_session_keys() is unavailable (%s)" % detail)
+    mod, _ = _import_tiny_ecdh()
     result = mod.generate_session_keys()
     return normalize_keys(result)
 
@@ -406,10 +438,16 @@ class PureTinySigner:
             if key_mode in ("ecdh", "auto"):
                 # Default = the closed real mechanism (X25519 ECDH per-process key).
                 # "default"/"303" stay available only as deterministic fixture mode.
-                if not ecdh_available().get("generate_session_keys"):
+                ecdh_info = ecdh_available()
+                if not ecdh_info.get("generate_session_keys"):
+                    detail = (
+                        "import_error=%s" % ecdh_info["import_error"]
+                        if ecdh_info.get("import_error")
+                        else "path=%s exists=%s" % (ecdh_info["path"], ecdh_info["exists"])
+                    )
                     raise RuntimeError(
                         "key_mode='ecdh' requested but xhs_tiny_ecdh.generate_session_keys() "
-                        "is unavailable (scripts/xhs_tiny_ecdh.py missing or incomplete)")
+                        "is unavailable (%s)" % detail)
                 keys = generate_ecdh_keys()
                 key_source = "ecdh"
             else:

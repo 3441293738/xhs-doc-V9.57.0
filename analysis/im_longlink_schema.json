@@ -1,0 +1,1709 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-27T14:23:39.703802Z",
+  "source_so_sha256": "9538598fb7f3c381db437a1b1589463dac85727cb7b53b277072852ad4ea87f1",
+  "java_crypto": {
+    "disassembly_source": {
+      "dex": "android dynamic/dexfocus/classes7.dex (copy $env:TEMP\\xhs_classes7.dex), dumped via baksmali-style text $env:TEMP\\xhs_s1_out.txt",
+      "classes": [
+        "Lcom/xingin/longlink/LongLink$C2Java;",
+        "Lo69/d;",
+        "Lo69/f;"
+      ],
+      "patch_proxy_indices": {
+        "C2Java.getPubKeyECDH": 145603,
+        "C2Java.getSharedKeyECDH": 145604,
+        "C2Java.onEncrypt": 145601,
+        "C2Java.onDecrypt": 145602,
+        "o69/d.a": 146694,
+        "o69/d.b": 146689,
+        "o69/d.c": 146688,
+        "o69/d.d": 146690,
+        "o69/d.e": 146697
+      }
+    },
+    "ecdh": {
+      "entry": "Lcom/xingin/longlink/LongLink$C2Java;->getPubKeyECDH()Ljava/lang/String;",
+      "provider_methods": {
+        "keypair": "Lo69/d;->c()Ljava/security/KeyPair;",
+        "pub_serialize": "Lo69/d;->b(Ljava/security/PublicKey;)[B;",
+        "hex_encode": "Lo69/d;->a([B)Ljava/lang/String;",
+        "hex_decode": "Lo69/d;->e(Ljava/lang/String;)[B;",
+        "pub_parse": "Lo69/d;->d([B)Ljava/security/PublicKey;",
+        "keypair_field": "Lo69/d;->d Ljava/security/KeyPair; (static cache; written by getPubKeyECDH)",
+        "provider_flag": "Lo69/d;->c Z (set true when AndroidOpenSSL fallback was used)"
+      },
+      "curve": "secp256r1 (NIST P-256 / prime256v1); ECGenParameterSpec(\"secp256r1\"); KeyPairGenerator.getInstance(\"EC\") then ECGenParameterSpec; on exception falls back to KeyPairGenerator.getInstance(\"EC\", \"AndroidOpenSSL\") and sets Lo69/d.c = true",
+      "keypair_generation": "Lo69/d.c(): KeyPairGenerator.getInstance(\"EC\") + initialize(new ECGenParameterSpec(\"secp256r1\")) + generateKeyPair(); catch -> log \"android provider error\" then provider \"AndroidOpenSSL\" retry",
+      "public_key_serialization": {
+        "format": "SEC1 compressed EC point: 1 prefix byte (0x02 even Y / 0x03 odd Y) + 32-byte big-endian X",
+        "derivation": "Lo69/d.b(ECPublicKey): W=getW(); x=getAffineX().toByteArray(); if x.length>32 -> copyOfRange(len-32,len); if x.length<32 -> left-pad with 0x00 to 32; prefix = (getAffineY().testBit(0) ? 0x03 : 0x02); out = [prefix] + x[32]  => 33 bytes",
+        "text_encoding": "Lo69/d.a([B): hex, uppercase, \"%02X\" per byte (String.format(\"%02X\", Byte.valueOf(b))) => 66 hex chars (no separators, no 0x)",
+        "decode": "Lo69/d.e(String): length/2 bytes, for i in 0..len step 2: Integer.parseInt(substring(i,i+2),16) => standard HEX (case-insensitive) -> 33 bytes",
+        "evidence": "getPubKeyECDH: c()->getPublic()->b()->a(); Lo69/d.b smali: check-cast ECPublicKey; getW; getAffineX; getAffineY; testBit(0) => 3 else 2; aput-byte prefix at 0; arraycopy x at offset 1"
+      },
+      "shared_secret": {
+        "entry": "Lcom/xingin/longlink/LongLink$C2Java;->getSharedKeyECDH(Ljava/lang/String;)[B",
+        "flow": [
+          "o69/d.e(serverPubHex) -> byte[33] (hex decode)",
+          "o69/d.d(bytes) -> java.security.PublicKey (decompress)",
+          "KeyAgreement.getInstance(\"ECDH\")",
+          "init(static KeyPair.getPrivate())",
+          "doPhase(serverPublicKey, true)",
+          "generateSecret() -> byte[]"
+        ],
+        "kdf": "NONE. generateSecret() output is returned raw (32-byte P-256 X coordinate). No SHA-256, no HKDF, no truncation, no byte-reversal in Java.",
+        "server_pubkey_decompress": "Lo69/d.d([B): x=BigInteger(1, bytes[1:]); y^2=x^3+a*x+b mod p (EllipticCurve.getField()->ECFieldFp.getP(), getA, getB); y = y2^((p+1)/4) mod p ((p+1)>>2 modPow, valid because P-256 p≡3 mod 4); then parity fix with prefix byte (0x03 => odd Y, else even Y: choose y = p - y when parity mismatches); ECPoint(x,y); ECPublicKeySpec(pt, params from a generated KeyPair via getPublic().getParams()); KeyFactory.getInstance(\"EC\") [or (\"EC\",\"AndroidOpenSSL\") if Lo69/d.c], generatePublic(spec)",
+        "error_handling": "try/catch(Exception): log via Lo69/f.a(tag, \"getSharedKeyECDH failed\", throwable); returns new byte[0] (empty array). getPubKeyECDH catch: logs \"generate pubkey error\", returns \"\".",
+        "java_sources_note": "KeyPair field Lo69/d.d is lazily populated in getPubKeyECDH; getSharedKeyECDH reads it without null re-generation (null private would throw -> caught -> empty byte[])"
+      }
+    },
+    "cipher": {
+      "onEncrypt": {
+        "signature": "Lcom/xingin/longlink/LongLink$C2Java;->onEncrypt([B [B [B)[B",
+        "params": [
+          "data (arg0, encrypted body; passed to Cipher.doFinal)",
+          "key (arg1, new SecretKeySpec(arg1, \"AES\"))",
+          "iv (arg2, new IvParameterSpec(arg2))"
+        ],
+        "transformation": "AES/CBC/PKCS5Padding",
+        "mode": "Cipher.ENCRYPT_MODE = 1",
+        "sequence": [
+          "Cipher.getInstance(\"AES/CBC/PKCS5Padding\")",
+          "new SecretKeySpec(key, \"AES\")",
+          "new IvParameterSpec(iv)",
+          "cipher.init(1, keySpec, ivSpec)",
+          "cipher.doFinal(data)"
+        ],
+        "returns": "byte[] ciphertext (PKCS#5/PKCS#7 padded, 16-byte block, IV prefixed? NO — IV is separate parameter, not prepended)"
+      },
+      "onDecrypt": {
+        "signature": "Lcom/xingin/longlink/LongLink$C2Java;->onDecrypt([B [B [B)[B",
+        "params": [
+          "data (arg0, ciphertext)",
+          "key (arg1, SecretKeySpec \"AES\")",
+          "iv (arg2, IvParameterSpec)"
+        ],
+        "transformation": "AES/CBC/PKCS5Padding",
+        "mode": "Cipher.DECRYPT_MODE = 2",
+        "sequence": "same as onEncrypt with init(2, keySpec, ivSpec); doFinal(data)",
+        "padding": "PKCS5Padding (== PKCS#7 for 16-byte block); no authentication tag (not GCM); BadPaddingException on wrong key/iv/padding propagates"
+      },
+      "rules": "No explicit try/catch in onEncrypt/onDecrypt bytecode (checked javax.crypto exceptions propagate); no length validation of key (must be 16/24/32) or iv (must be 16) in this wrapper; the native side (longlink tunnel) supplies key/iv via the JNI callback.",
+      "referenced_classes_methods": [
+        "javax.crypto.Cipher.getInstance(String)",
+        "javax.crypto.Cipher.init(int, Key, AlgorithmParameterSpec)",
+        "javax.crypto.Cipher.doFinal(byte[]):byte[]",
+        "javax.crypto.spec.SecretKeySpec.<init>([B,String)",
+        "javax.crypto.spec.IvParameterSpec.<init>([B)",
+        "javax.crypto.KeyAgreement.getInstance(String)",
+        "javax.crypto.KeyAgreement.init(Key)",
+        "javax.crypto.KeyAgreement.doPhase(Key, boolean)",
+        "javax.crypto.KeyAgreement.generateSecret():byte[]",
+        "java.security.KeyPairGenerator.getInstance(String)",
+        "java.security.KeyPairGenerator.getInstance(String,String)",
+        "java.security.KeyPairGenerator.initialize(AlgorithmParameterSpec)",
+        "java.security.KeyPairGenerator.generateKeyPair()",
+        "java.security.spec.ECGenParameterSpec.<init>(String)",
+        "java.security.KeyFactory.getInstance(String)/getInstance(String,String)",
+        "java.security.KeyFactory.generatePublic(KeySpec)",
+        "java.security.interfaces.ECPublicKey.getW():ECPoint",
+        "java.security.interfaces.ECKey.getParams():ECParameterSpec",
+        "java.security.spec.ECPoint.getAffineX()/getAffineY()",
+        "java.security.spec.ECPoint.<init>(BigInteger,BigInteger)",
+        "java.security.spec.ECPublicKeySpec.<init>(ECPoint,ECParameterSpec)",
+        "java.security.spec.EllipticCurve.getField()/getA()/getB()",
+        "java.security.spec.ECFieldFp.getP()",
+        "java.math.BigInteger(int,byte[])/pow(int)/multiply/add/mod/testBit(int)/subtract/shiftRight(int)/modPow(BigInteger,BigInteger)",
+        "java.util.Arrays.copyOfRange([B,int,int)",
+        "java.lang.System.arraycopy",
+        "java.lang.String.format(String,Object[])",
+        "java.lang.Integer.parseInt(String,int)",
+        "kotlin.text.CharsKt__CharJVMKt.checkRadix(int)",
+        "android.util/Log? no: o69/f logging wrapper"
+      ],
+      "cross_reference": {
+        "Options": "longlink.packet.Options fields: mid(1), int f2(2), int f3(3), clientPublicKey(4) string, serverPublicKey(5) string — see protobuf_messages.Options; getPubKeyECDH hex string is placed in Options.clientPublicKey, server's getSharedKeyECDH input is Options.serverPublicKey (runtime string 'is first packet, need add client_pub_key and server_pub_key' @0x235d9)"
+      }
+    }
+  },
+  "frame_header": {
+    "status": "partial (byte-level layout recovered from 3 inlined Thumb-2 decoder copies; writer not located; byte0 meaning unrecovered)",
+    "source": {
+      "binary": "analysis/jadx/resources/lib/armeabi-v7a/libxhslonglink.so",
+      "sha256": "9538598fb7f3c381db437a1b1589463dac85727cb7b53b277072852ad4ea87f1",
+      "symbols": "stripped (.dynsym only, no local symbols)"
+    },
+    "decoder_sites": [
+      {
+        "function_start": null,
+        "block_va": "0x967b0..0x9681c",
+        "note": "frame parse inside tunnel recv path (near log 'unpackret: %_' @0x18f93 referenced at 0x96d90)"
+      },
+      {
+        "function_start": null,
+        "block_va": "0x9a04c..0x9a0ac",
+        "note": "2nd identical decoder copy (crypto/signalling path)"
+      },
+      {
+        "function_start": null,
+        "block_va": "0xa1028..0xa1058",
+        "note": "3rd identical decoder copy"
+      }
+    ],
+    "layout": [
+      {
+        "offset": 0,
+        "size": 1,
+        "field": "unknown (not read in the 3 decoder blocks)",
+        "confidence": "unrecovered",
+        "evidence": "no ldrb [base+0] present in decoder blocks"
+      },
+      {
+        "offset": 1,
+        "size": 1,
+        "field": "1-byte field, stored to stack var (sp+0x110 at 0x967b8 / fp at 0x9a066 / r8 at 0xa1040)",
+        "confidence": "confirmed_field_unknown_name",
+        "evidence": "0x967b6 ldrb r0,[r4,#1]; 0x967b8 str r0,[sp,#0x110]"
+      },
+      {
+        "offset": 2,
+        "size": 1,
+        "field": "high byte of packed length word: b2 = (ext_len << 4 | body_len >> 16) >> 4",
+        "confidence": "confirmed_bits",
+        "evidence": "0x967bc ldrb r0,[r4,#2]; 0x967ca orr.w r0, r1, r0, lsl #24"
+      },
+      {
+        "offset": 3,
+        "size": 1,
+        "field": "low byte of packed length word: b3 = ((ext_len << 4) | (body_len >> 16)) & 0xFF  =>  ext_len = b3 >> 4, body_len_top4 = b3 & 0xF",
+        "confidence": "confirmed_bits",
+        "evidence": "0x967ba ldrb r1,[r4,#3]; 0x967c0 and r6, r1, #0xf; 0x967c4 lsls r1, r1, #0x10; 0x967d0 orr.w r8, r2, r6, lsl #16"
+      },
+      {
+        "offset": 4,
+        "size": 2,
+        "endian": "big",
+        "field": "body_len low 16 bits: u16_be = rev16(ldrh[r4,#4])",
+        "confidence": "confirmed_bits",
+        "evidence": "0x967be ldrh r2,[r4,#4]; 0x967ce rev16 r2,r2; 0x967d0 orr.w r8, r2, r6, lsl #16"
+      },
+      {
+        "offset": 6,
+        "size": 4,
+        "endian": "big",
+        "field": "u32_be = rev(ldr[r4,#6]) (stored to sp+0x138; semantics: seq or cmd/seq — name inferred, not statically provable)",
+        "confidence": "confirmed_field_inferred_name",
+        "evidence": "0x967c6 ldr r5,[r4,#6]; 0x967da rev r5, r5; 0x9682a str r5,[sp,#0x138]"
+      },
+      {
+        "offset": 10,
+        "size": "ext_len",
+        "field": "extension bytes (ext_len = (b2<<4)|(b3>>4), 0..4095)",
+        "confidence": "confirmed",
+        "evidence": "0x967f8 lsrs r2, r0, #0x14; 0x967fa add.w r1, r4, #0xa; 0x967fe addw r0, sp, #0xd38; 0x96802 bl 0xc0264 (AutoBuffer append)"
+      },
+      {
+        "offset": "10+ext_len",
+        "size": "body_len",
+        "field": "body bytes (body_len = ((b3&0xF)<<16) | u16be@4, 20-bit)",
+        "confidence": "confirmed",
+        "evidence": "0x96806 adds r1, r4, r6; 0x96808 add.w r0, sp, #0xd80; 0x9680c mov r2, r8; 0x9680e bl 0xc0264"
+      }
+    ],
+    "formula": {
+      "min_frame_bytes": 10,
+      "min_check": "cmp r3, #0xa ; bhs 0x967b0 (else need-more-data defaults at 0x96794..0x967ae)",
+      "ext_len": "(b2 << 4) | (b3 >> 4)   # 12-bit, = r6-10 at 0x967d6: add.w r6, r1(=10), r0, lsr #20 where r0 = (b2<<24)|(b3<<16)",
+      "body_len": "((b3 & 0x0F) << 16) | u16_be(offset 4)   # 20-bit, r8 at 0x967d0",
+      "total_len": "10 + ext_len + body_len   # r2 = r6 + r8 at 0x967dc; compared to available length at 0x967e2 cmp r2, r3; bls 0x967f8 => complete frame, else need more data ([sp,0xdc]=-1,[sp,0xf8]=0,[sp,0x118]=1)",
+      "is_big_endian": "partial: u16@4 and u32@6 are big-endian (rev16 / rev); byte-pair (b2,b3) read as big-endian 16-bit word (b2<<8|b3) = (ext_len<<4)|(body_len>>16) (b2 at higher address order emitted first)",
+      "wire_order": "[b0][b1][b2 b3 = ext_len(12b)<<4 | body_len>>16 (4b)][be16 body_len&0xFFFF][be32 field@6][ext bytes][body bytes]"
+    },
+    "handshake": {
+      "strings": [
+        {
+          "va": "0x235d9",
+          "text": "is first packet, need add client_pub_key and server_pub_key",
+          "caller_fn": "0x11c898 (ref at 0x11cc90)"
+        },
+        {
+          "va": "0x1a3a0",
+          "text": "first packet handshake failed, new server key: %_",
+          "caller_fn": "0x11d484 (ref at 0x11da82)"
+        },
+        {
+          "va": "0x18f93",
+          "text": "unpackret: %_",
+          "ref_va": "0x96d90"
+        },
+        {
+          "va": "0x2724b",
+          "text": "unpackret == LONGLINK_UNPACK_STREAM_END || unpackret == LONGLINK_UNPACK_OK || unpackret == LONGLINK_UNPACK_STREAM_PACKAGE",
+          "note": "assert format string"
+        },
+        {
+          "va": "0x1b800",
+          "text": "longlink.packet.Options.serverPublicKey",
+          "callers": "0x11fd9c, 0x120120"
+        },
+        {
+          "va": "0x26bd6",
+          "text": "longlink.packet.Options.clientPublicKey",
+          "callers": "0x11fd9c, 0x120120"
+        }
+      ],
+      "semantics": "On the first longlink packet the tunnel adds the ECDH handshake keys into the longlink.packet.Options message: clientPublicKey (client's secp256r1 compressed-point hex) and serverPublicKey (server key learned from the first-packet response 'new server key'); thereafter the shared secret is derived via KeyAgreement(ECDH) and used as the AES/CBC key material for onEncrypt/onDecrypt (native calls into LongLink$C2Java).",
+      "handshake_sites": [
+        "0x11c898 (is_first_packet branch; calls Options fill + packet emit)",
+        "0x11d484 (first packet handshake result); 'new server key: %_' is stored as serverPublicKey",
+        "0x11fd9c (Options builder writing clientPublicKey/serverPublicKey)"
+      ]
+    },
+    "compression": {
+      "evidence": "imports deflate/deflateInit2_/deflateEnd/inflate/inflateInit2_/inflateEnd present in .dynsym; no static link to frame flags observed",
+      "flag_in_frame": "unrecovered"
+    },
+    "unrecovered_notes": [
+      "Writer/packer function not isolated: scanned .text for str*/rev16/rev sequences around headers; no store pattern matching the decode layout was found near the 3 decoder copies (packer may live in a Java-side or another lib such as libmarsstn / libxyass; or be constructed from a temp header buffer via memcpy).",
+      "byte 0 of the 10-byte fixed prefix: not referenced in any of the 3 decode blocks. Meaning (version/flag/type/magic) unrecovered.",
+      "field@6 (be32): stored as opaque value at sp+0x138 and used downstream; whether it is seq, cmdid, or (seq|cmd) bitfield is inferred only. The request says cmdid/seq: no direct cmdid field confirmed in this 10-byte prefix; business cmd/cmdid travel inside the protobuf body (CSStreamData etc.).",
+      "byte1: meaning (e.g. version/flags/has_ext) unrecovered; no comparisons on its value observed in decode blocks.",
+      "encryption/compression flag bits: no bit tests on b0/b1 observed in the decode blocks.",
+      "decoder function start VAs not resolved because the .so has no symbol table; block VAs are exact.",
+      "The 3 decoder blocks are inlined copies of the same logic (identical formulas), giving cross-confidence but only one source."
+    ],
+    "evidence_snippets": [
+      {
+        "va": "0x967b0",
+        "dis": "ldr r4,[sp,#0x160]; 0x967b6 ldrb r0,[r4,#1]; 0x967b8 str r0,[sp,#0x110]"
+      },
+      {
+        "va": "0x967ba",
+        "dis": "ldrb r1,[r4,#3]; 0x967bc ldrb r0,[r4,#2]; 0x967be ldrh r2,[r4,#4]; 0x967c0 and r6,r1,#0xf; 0x967c4 lsls r1,r1,#0x10; 0x967c6 ldr r5,[r4,#6]; 0x967ca orr.w r0,r1,r0,lsl #24; 0x967ce rev16 r2,r2; 0x967d0 orr.w r8,r2,r6,lsl #16; 0x967d4 movs r1,#0xa; 0x967d6 add.w r6,r1,r0,lsr #20; 0x967da rev r5,r5; 0x967dc add.w r2,r6,r8; 0x967e0 str r2,[sp,#0x114]; 0x967e2 cmp r2,r3; 0x967e4 mov r1,r2; 0x967e6 bls 0x967f8"
+      },
+      {
+        "va": "0x967f8",
+        "dis": "lsrs r2,r0,#0x14; 0x967fa add.w r1,r4,#0xa; 0x967fe addw r0,sp,#0xd38; 0x96802 bl 0xc0264; 0x96806 adds r1,r4,r6; 0x96808 add.w r0,sp,#0xd80; 0x9680c mov r2,r8; 0x9680e bl 0xc0264"
+      },
+      {
+        "va": "0x9a04c..0x9a0ac",
+        "dis": "identical decoder copy (rev16 r2,r2 @0x9a064; rev.w sl,r3 @0x9a078; lsrs r2,r0,#0x14 @0x9a092)"
+      },
+      {
+        "va": "0xa1028..0xa1058",
+        "dis": "identical decoder copy (rev16 r6,r6 @0xa103e; rev.w sl,ip @0xa104e; total cmp fp,r0; bls 0xa13e0)"
+      }
+    ]
+  },
+  "protobuf_messages": {
+    "SignalFrame": {
+      "class_name": "N8longlink6packet11SignalFrameE",
+      "vtable": "0x1342fc",
+      "serialize_slot": 15,
+      "serialize_fn": "0x103499",
+      "parse_fn": "0x1031f5",
+      "parse_slot": 13,
+      "parse_tags": [
+        42,
+        101,
+        128
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 100,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "message",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x1034b0",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        },
+        {
+          "number": 101,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "message",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x1034c0",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        }
+      ]
+    },
+    "DataFrame": {
+      "class_name": "N8longlink6packet9DataFrameE",
+      "vtable": "0x13434c",
+      "serialize_slot": 15,
+      "serialize_fn": "0x107d09",
+      "parse_fn": "0x107a65",
+      "parse_slot": 13,
+      "parse_tags": [
+        42,
+        101,
+        128
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 100,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "message",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x107d20",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        },
+        {
+          "number": 101,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "message",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x107d30",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        }
+      ]
+    },
+    "SyncFrame": {
+      "class_name": "N8longlink6packet9SyncFrameE",
+      "vtable": "0x13439c",
+      "serialize_slot": 15,
+      "serialize_fn": "0x10a251",
+      "parse_fn": "0x109fad",
+      "parse_slot": 13,
+      "parse_tags": [
+        42,
+        101,
+        128
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 100,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "message",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x10a268",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        },
+        {
+          "number": 101,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "message",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x10a278",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        }
+      ]
+    },
+    "SignalStreamData": {
+      "class_name": "N8longlink6packet16SignalStreamDataE",
+      "vtable": "0x1343ec",
+      "serialize_slot": 15,
+      "serialize_fn": "0x102ddd",
+      "parse_fn": "0x102b69",
+      "parse_slot": 12,
+      "parse_tags": [
+        16,
+        26
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": null,
+          "wire_type": 0,
+          "proto_type": "int32/int64 (signed varint, wire 0)",
+          "helper": "WriteInt32",
+          "helper_va": "0x3efb4",
+          "evidence_va": "0x102df2",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        },
+        {
+          "number": 2,
+          "name": null,
+          "wire_type": 0,
+          "proto_type": "int32/int64 (signed varint, wire 0)",
+          "helper": "WriteInt32",
+          "helper_va": "0x3ef60",
+          "evidence_va": "0x102e00",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        },
+        {
+          "number": 3,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "bytes (length-delimited, no VerifyUTF8)",
+          "helper": "WriteLenDelimited",
+          "helper_va": "0x3f110",
+          "evidence_va": "0x102e18",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        }
+      ]
+    },
+    "CSStreamData": {
+      "class_name": "N8longlink6packet12CSStreamDataE",
+      "vtable": "0x134494",
+      "serialize_slot": 15,
+      "serialize_fn": "0x104a35",
+      "parse_fn": "0x1040b5",
+      "parse_slot": 12,
+      "parse_tags": [
+        8,
+        10,
+        18,
+        26,
+        34,
+        42,
+        50,
+        58
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": null,
+          "wire_type": 0,
+          "proto_type": "int32/int64 (signed varint, wire 0)",
+          "helper": "WriteInt32",
+          "helper_va": "0x3efb4",
+          "evidence_va": "0x104a58",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        },
+        {
+          "number": 2,
+          "name": "cmd",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x104a82",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.CSStreamData.cmd",
+          "verify_va": "0x104a76"
+        },
+        {
+          "number": 3,
+          "name": "bizName",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x104aac",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.CSStreamData.bizName",
+          "verify_va": "0x104aa0"
+        },
+        {
+          "number": 4,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "bytes (length-delimited, no VerifyUTF8)",
+          "helper": "WriteLenDelimited",
+          "helper_va": "0x3f110",
+          "evidence_va": "0x104ac4",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        },
+        {
+          "number": 5,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "map<string,string> (parent field; nested MapEntry: key=1,value=2)",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x104b92",
+          "confidence": "inferred",
+          "verify_name": "longlink.packet.CSStreamData.ExtInfoEntry.value",
+          "verify_va": "0x104b84",
+          "inferred_name": "extInfo",
+          "note": "VerifyUTF8 name comes from the inlined MapEntry serialization; field number 5 is the parent map field."
+        },
+        {
+          "number": 5,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "map<string,string> (parent field; nested MapEntry: key=1,value=2)",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x104cac",
+          "confidence": "inferred",
+          "verify_name": "longlink.packet.CSStreamData.ExtInfoEntry.key",
+          "verify_va": "0x104ca0",
+          "inferred_name": "extInfo",
+          "note": "VerifyUTF8 name comes from the inlined MapEntry serialization; field number 5 is the parent map field."
+        },
+        {
+          "number": 6,
+          "name": "serviceId",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x104d80",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.CSStreamData.serviceId",
+          "verify_va": "0x104d74"
+        },
+        {
+          "number": 7,
+          "name": "alias",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x104daa",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.CSStreamData.alias",
+          "verify_va": "0x104d9e"
+        }
+      ]
+    },
+    "SCStreamData": {
+      "class_name": "N8longlink6packet12SCStreamDataE",
+      "vtable": "0x1344e4",
+      "serialize_slot": 15,
+      "serialize_fn": "0x109a51",
+      "parse_fn": "0x1096a1",
+      "parse_slot": 12,
+      "parse_tags": [
+        8,
+        18,
+        26,
+        32
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": null,
+          "wire_type": 0,
+          "proto_type": "int32/int64 (signed varint, wire 0)",
+          "helper": "WriteInt32",
+          "helper_va": "0x3efb4",
+          "evidence_va": "0x109a68",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        },
+        {
+          "number": 2,
+          "name": "bizName",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x109a92",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.SCStreamData.bizName",
+          "verify_va": "0x109a86"
+        },
+        {
+          "number": 3,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "message",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x109aa8",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        },
+        {
+          "number": 4,
+          "name": null,
+          "wire_type": 0,
+          "proto_type": "int64/uint64 (varint, wire 0)",
+          "helper": "WriteInt64",
+          "helper_va": "0x3ef7c",
+          "evidence_va": "0x109ac2",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        }
+      ]
+    },
+    "AckStreamData": {
+      "class_name": "N8longlink6packet13AckStreamDataE",
+      "vtable": "0x134534",
+      "serialize_slot": 15,
+      "serialize_fn": "0x1026c5",
+      "parse_fn": "0x102435",
+      "parse_slot": 12,
+      "parse_tags": [
+        18,
+        26
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": null,
+          "wire_type": 0,
+          "proto_type": "int32/int64 (signed varint, wire 0)",
+          "helper": "WriteInt32",
+          "helper_va": "0x3ef60",
+          "evidence_va": "0x1026da",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        },
+        {
+          "number": 2,
+          "name": "message",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x102704",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.AckStreamData.message",
+          "verify_va": "0x1026f8"
+        },
+        {
+          "number": 3,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "bytes (length-delimited, no VerifyUTF8)",
+          "helper": "WriteLenDelimited",
+          "helper_va": "0x3f110",
+          "evidence_va": "0x10271c",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        }
+      ]
+    },
+    "Event": {
+      "class_name": "N8longlink6packet5EventE",
+      "vtable": "0x1345dc",
+      "serialize_slot": 15,
+      "serialize_fn": "0x108ddd",
+      "parse_fn": "0x10867d",
+      "parse_slot": 12,
+      "parse_tags": [
+        10,
+        18,
+        34
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "bytes (length-delimited, no VerifyUTF8)",
+          "helper": "WriteLenDelimited",
+          "helper_va": "0x3f110",
+          "evidence_va": "0x108e08",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        },
+        {
+          "number": 2,
+          "name": "mid",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x108e32",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.Event.mid",
+          "verify_va": "0x108e26"
+        },
+        {
+          "number": 4,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "map<string,string> (parent field; nested MapEntry: key=1,value=2)",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x108f00",
+          "confidence": "inferred",
+          "verify_name": "longlink.packet.Event.ExtInfoEntry.value",
+          "verify_va": "0x108ef2",
+          "inferred_name": "extInfo",
+          "note": "VerifyUTF8 name comes from the inlined MapEntry serialization; field number 4 is the parent map field."
+        },
+        {
+          "number": 4,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "map<string,string> (parent field; nested MapEntry: key=1,value=2)",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x10901a",
+          "confidence": "inferred",
+          "verify_name": "longlink.packet.Event.ExtInfoEntry.key",
+          "verify_va": "0x10900e",
+          "inferred_name": "extInfo",
+          "note": "VerifyUTF8 name comes from the inlined MapEntry serialization; field number 4 is the parent map field."
+        }
+      ]
+    },
+    "CSStreamData_ExtInfoEntry_DoNotUse": {
+      "class_name": "N8longlink6packet34CSStreamData_ExtInfoEntry_DoNotUseE",
+      "vtable": "0x13443c",
+      "serialize_slot": 15,
+      "serialize_fn": "0x103ac3",
+      "parse_fn": "0x103961",
+      "parse_slot": 13,
+      "parse_tags": [
+        10,
+        18
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "string/bytes (no VerifyUTF8 seen)",
+          "helper": "WriteString",
+          "helper_va": "0x3efd0",
+          "evidence_va": "0x103ad8",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        }
+      ]
+    },
+    "Event_ExtInfoEntry_DoNotUse": {
+      "class_name": "N8longlink6packet27Event_ExtInfoEntry_DoNotUseE",
+      "vtable": "0x134584",
+      "serialize_slot": 15,
+      "serialize_fn": "0x1083b3",
+      "parse_fn": "0x108251",
+      "parse_slot": 13,
+      "parse_tags": [
+        10,
+        18
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "string/bytes (no VerifyUTF8 seen)",
+          "helper": "WriteString",
+          "helper_va": "0x3efd0",
+          "evidence_va": "0x1083c8",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        }
+      ]
+    },
+    "LoginPacket": {
+      "class_name": "N8longlink6packet11LoginPacketE",
+      "vtable": "0x1348a4",
+      "serialize_slot": 15,
+      "serialize_fn": "0x10ed9d",
+      "parse_fn": "0x10e129",
+      "parse_slot": 13,
+      "parse_tags": [
+        10,
+        18,
+        26,
+        34,
+        42,
+        50,
+        74,
+        82,
+        90,
+        96
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": "appId",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10ede0",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.LoginPacket.appId",
+          "verify_va": "0x10edd2"
+        },
+        {
+          "number": 2,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "message",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x10edf8",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        },
+        {
+          "number": 3,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "message",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x10ee0c",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        },
+        {
+          "number": 4,
+          "name": "serviceTag",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10ee3a",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.LoginPacket.serviceTag",
+          "verify_va": "0x10ee2c"
+        },
+        {
+          "number": 5,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "map<string,string> (parent field; nested MapEntry: key=1,value=2)",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x10ef0e",
+          "confidence": "inferred",
+          "verify_name": "longlink.packet.LoginPacket.ExtInfoEntry.value",
+          "verify_va": "0x10eefe",
+          "inferred_name": "extInfo",
+          "note": "VerifyUTF8 name comes from the inlined MapEntry serialization; field number 5 is the parent map field."
+        },
+        {
+          "number": 5,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "map<string,string> (parent field; nested MapEntry: key=1,value=2)",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x10f024",
+          "confidence": "inferred",
+          "verify_name": "longlink.packet.LoginPacket.ExtInfoEntry.key",
+          "verify_va": "0x10f014",
+          "inferred_name": "extInfo",
+          "note": "VerifyUTF8 name comes from the inlined MapEntry serialization; field number 5 is the parent map field."
+        },
+        {
+          "number": 6,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "map<string,string> (parent field; nested MapEntry: key=1,value=2)",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x10f0f8",
+          "confidence": "inferred",
+          "verify_name": "longlink.packet.LoginPacket.ExtInfoEntry.value",
+          "verify_va": "0x10f05a",
+          "inferred_name": "extInfo",
+          "note": "VerifyUTF8 name comes from the inlined MapEntry serialization; field number 6 is the parent map field."
+        },
+        {
+          "number": 9,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "message",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x10f118",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        },
+        {
+          "number": 10,
+          "name": "socketId",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10f14c",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.LoginPacket.socketId",
+          "verify_va": "0x10f13e"
+        },
+        {
+          "number": 11,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "message",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x10f166",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        },
+        {
+          "number": 12,
+          "name": null,
+          "wire_type": 0,
+          "proto_type": "int32/int64 (signed varint, wire 0)",
+          "helper": "WriteInt32",
+          "helper_va": "0x3efb4",
+          "evidence_va": "0x10f17c",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        }
+      ]
+    },
+    "LoginAckPacket": {
+      "class_name": "N8longlink6packet14LoginAckPacketE",
+      "vtable": "0x1348f4",
+      "serialize_slot": 15,
+      "serialize_fn": "0x10fa29",
+      "parse_fn": "0x10f7ed",
+      "parse_slot": 13,
+      "parse_tags": [
+        18
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": null,
+          "wire_type": 0,
+          "proto_type": "int64/uint64 (varint, wire 0)",
+          "helper": "WriteInt64",
+          "helper_va": "0x3ef7c",
+          "evidence_va": "0x10fa46",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        },
+        {
+          "number": 2,
+          "name": "socketId",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10fa70",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.LoginAckPacket.socketId",
+          "verify_va": "0x10fa64"
+        }
+      ]
+    },
+    "RoomInfo": {
+      "class_name": "N8longlink6packet8RoomInfoE",
+      "vtable": "0x134944",
+      "serialize_slot": 15,
+      "serialize_fn": "0x10bc0d",
+      "parse_fn": "0x10b95d",
+      "parse_slot": 12,
+      "parse_tags": [
+        18,
+        26
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": "roomType",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10bc3e",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.RoomInfo.roomType",
+          "verify_va": "0x10bc32"
+        },
+        {
+          "number": 2,
+          "name": "roomId",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10bc68",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.RoomInfo.roomId",
+          "verify_va": "0x10bc5c"
+        },
+        {
+          "number": 3,
+          "name": "bizName",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10bc92",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.RoomInfo.bizName",
+          "verify_va": "0x10bc86"
+        }
+      ]
+    },
+    "RoomPacket": {
+      "class_name": "N8longlink6packet10RoomPacketE",
+      "vtable": "0x134994",
+      "serialize_slot": 15,
+      "serialize_fn": "0x10ff99",
+      "parse_fn": "0x10fdb5",
+      "parse_slot": 13,
+      "parse_tags": [
+        10
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "message",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x10ffb8",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        }
+      ]
+    },
+    "AuthInfo": {
+      "class_name": "N8longlink6packet8AuthInfoE",
+      "vtable": "0x1349e4",
+      "serialize_slot": 15,
+      "serialize_fn": "0x10c8f9",
+      "parse_fn": "0x10c585",
+      "parse_slot": 13,
+      "parse_tags": [
+        10,
+        18,
+        26,
+        34
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": "authType",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10c92a",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.AuthInfo.authType",
+          "verify_va": "0x10c91e"
+        },
+        {
+          "number": 2,
+          "name": "sid",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10c954",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.AuthInfo.sid",
+          "verify_va": "0x10c948"
+        },
+        {
+          "number": 3,
+          "name": "uid",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10c97e",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.AuthInfo.uid",
+          "verify_va": "0x10c972"
+        },
+        {
+          "number": 4,
+          "name": "domain",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10c9a8",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.AuthInfo.domain",
+          "verify_va": "0x10c99c"
+        }
+      ]
+    },
+    "DeviceInfo": {
+      "class_name": "N8longlink6packet10DeviceInfoE",
+      "vtable": "0x134a34",
+      "serialize_slot": 15,
+      "serialize_fn": "0x10d4cd",
+      "parse_fn": "0x10d035",
+      "parse_slot": 12,
+      "parse_tags": [
+        10,
+        18,
+        26,
+        34,
+        42,
+        50,
+        58
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": "deviceId",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10d4fe",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.DeviceInfo.deviceId",
+          "verify_va": "0x10d4f2"
+        },
+        {
+          "number": 2,
+          "name": "osVersion",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10d528",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.DeviceInfo.osVersion",
+          "verify_va": "0x10d51c"
+        },
+        {
+          "number": 3,
+          "name": "appVersion",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10d552",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.DeviceInfo.appVersion",
+          "verify_va": "0x10d546"
+        },
+        {
+          "number": 4,
+          "name": "fingerprint",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10d57c",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.DeviceInfo.fingerprint",
+          "verify_va": "0x10d570"
+        },
+        {
+          "number": 5,
+          "name": "deviceName",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10d5a6",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.DeviceInfo.deviceName",
+          "verify_va": "0x10d59a"
+        },
+        {
+          "number": 6,
+          "name": "platform",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10d5d0",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.DeviceInfo.platform",
+          "verify_va": "0x10d5c4"
+        },
+        {
+          "number": 7,
+          "name": "os",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10d5fa",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.DeviceInfo.os",
+          "verify_va": "0x10d5ee"
+        }
+      ]
+    },
+    "BizRegisterPacket": {
+      "class_name": "N8longlink6packet17BizRegisterPacketE",
+      "vtable": "0x134a84",
+      "serialize_slot": 15,
+      "serialize_fn": "0x110525",
+      "parse_fn": "0x1102dd",
+      "parse_slot": 13,
+      "parse_tags": [
+        16
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "message",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x110544",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        },
+        {
+          "number": 2,
+          "name": null,
+          "wire_type": 0,
+          "proto_type": "uint32/enum (varint, wire 0)",
+          "helper": "WriteUInt32",
+          "helper_va": "0x3ef9a",
+          "evidence_va": "0x110552",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        }
+      ]
+    },
+    "BizInfo": {
+      "class_name": "N8longlink6packet7BizInfoE",
+      "vtable": "0x134ad4",
+      "serialize_slot": 15,
+      "serialize_fn": "0x10c359",
+      "parse_fn": "0x10c06d",
+      "parse_slot": 12,
+      "parse_tags": [
+        18,
+        26
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": "bizName",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10c38a",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.BizInfo.bizName",
+          "verify_va": "0x10c37e"
+        },
+        {
+          "number": 2,
+          "name": "serializeType",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10c3b4",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.BizInfo.serializeType",
+          "verify_va": "0x10c3a8"
+        },
+        {
+          "number": 3,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "message",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x10c3cc",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        }
+      ]
+    },
+    "TagPacket": {
+      "class_name": "N8longlink6packet9TagPacketE",
+      "vtable": "0x134b24",
+      "serialize_slot": 15,
+      "serialize_fn": "0x110a61",
+      "parse_fn": "0x11087d",
+      "parse_slot": 13,
+      "parse_tags": [
+        10
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "message",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x110a80",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        }
+      ]
+    },
+    "TagInfo": {
+      "class_name": "N8longlink6packet7TagInfoE",
+      "vtable": "0x134b74",
+      "serialize_slot": 15,
+      "serialize_fn": "0x10b4d9",
+      "parse_fn": "0x10b209",
+      "parse_slot": 12,
+      "parse_tags": [
+        18
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "message",
+          "helper": "WriteMessage",
+          "helper_va": "0x3f1bc",
+          "evidence_va": "0x10b4f6",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        },
+        {
+          "number": 2,
+          "name": "bizName",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10b526",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.TagInfo.bizName",
+          "verify_va": "0x10b51a"
+        }
+      ]
+    },
+    "Tag": {
+      "class_name": "N8longlink6packet3TagE",
+      "vtable": "0x134bc4",
+      "serialize_slot": 15,
+      "serialize_fn": "0x10ae39",
+      "parse_fn": "0x10abd9",
+      "parse_slot": 12,
+      "parse_tags": [
+        18
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": "key",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10ae6a",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.Tag.key",
+          "verify_va": "0x10ae5e"
+        },
+        {
+          "number": 2,
+          "name": "value",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x10ae94",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.Tag.value",
+          "verify_va": "0x10ae88"
+        }
+      ]
+    },
+    "KickOutPacket": {
+      "class_name": "N8longlink6packet13KickOutPacketE",
+      "vtable": "0x134c14",
+      "serialize_slot": 15,
+      "serialize_fn": "0x110f89",
+      "parse_fn": "0x110dc1",
+      "parse_slot": 13,
+      "parse_tags": [
+        10
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": "info",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x110fba",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.KickOutPacket.info",
+          "verify_va": "0x110fae"
+        }
+      ]
+    },
+    "TimeSyncPacket": {
+      "class_name": "N8longlink6packet14TimeSyncPacketE",
+      "vtable": "0x134c64",
+      "serialize_slot": 15,
+      "serialize_fn": "0x1113cd",
+      "parse_fn": "0x111219",
+      "parse_slot": 13,
+      "parse_tags": [
+        8
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": null,
+          "wire_type": 0,
+          "proto_type": "int64/uint64 (varint, wire 0)",
+          "helper": "WriteInt64",
+          "helper_va": "0x3ef7c",
+          "evidence_va": "0x1113ea",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        }
+      ]
+    },
+    "LoginPacket_ExtInfoEntry_DoNotUse": {
+      "class_name": "N8longlink6packet33LoginPacket_ExtInfoEntry_DoNotUseE",
+      "vtable": "0x13484c",
+      "serialize_slot": 15,
+      "serialize_fn": "0x10a797",
+      "parse_fn": "0x10a635",
+      "parse_slot": 13,
+      "parse_tags": [
+        10,
+        18
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": null,
+          "wire_type": 2,
+          "proto_type": "string/bytes (no VerifyUTF8 seen)",
+          "helper": "WriteString",
+          "helper_va": "0x3efd0",
+          "evidence_va": "0x10a7ac",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        }
+      ]
+    },
+    "Options": {
+      "class_name": "N8longlink6packet7OptionsE",
+      "vtable": "0x13542c",
+      "serialize_slot": 15,
+      "serialize_fn": "0x120121",
+      "parse_fn": "0x11fd9d",
+      "parse_slot": 13,
+      "parse_tags": [
+        10,
+        16,
+        24,
+        34,
+        42
+      ],
+      "parse_fn_confidence": "unverified_heuristic (slot-based; replay needed)",
+      "fields": [
+        {
+          "number": 1,
+          "name": "mid",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x120152",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.Options.mid",
+          "verify_va": "0x120146"
+        },
+        {
+          "number": 2,
+          "name": null,
+          "wire_type": 0,
+          "proto_type": "int32/int64 (signed varint, wire 0)",
+          "helper": "WriteInt32",
+          "helper_va": "0x3efb4",
+          "evidence_va": "0x120160",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        },
+        {
+          "number": 3,
+          "name": null,
+          "wire_type": 0,
+          "proto_type": "int32/int64 (signed varint, wire 0)",
+          "helper": "WriteInt32",
+          "helper_va": "0x3efb4",
+          "evidence_va": "0x12016e",
+          "confidence": "confirmed_number_wire",
+          "verify_name": null,
+          "verify_va": null
+        },
+        {
+          "number": 4,
+          "name": "clientPublicKey",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x120198",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.Options.clientPublicKey",
+          "verify_va": "0x12018c"
+        },
+        {
+          "number": 5,
+          "name": "serverPublicKey",
+          "wire_type": 2,
+          "proto_type": "string",
+          "helper": "WriteString",
+          "helper_va": "0x3f064",
+          "evidence_va": "0x1201c2",
+          "confidence": "confirmed",
+          "verify_name": "longlink.packet.Options.serverPublicKey",
+          "verify_va": "0x1201b6"
+        }
+      ]
+    }
+  },
+  "helper_table": {
+    "0x3f064": {
+      "name": "WriteStringToArray (wire 2, std::string w/ SBO size read, caller runs VerifyUTF8StringNamedField first)",
+      "wire_type": 2,
+      "evidence_va": "0x3f064",
+      "asm": "lsls r1,r0,#3; orr r1,r1,#2; bl 0x3797a(WriteVarint32 tag); SBO size read ldrb [r4]; lsls #0x1f; ite pl; asrpl #1; ldrmi [r4,#4]"
+    },
+    "0x3f110": {
+      "name": "WriteString/WriteBytesToArray variant (wire 2, no VerifyUTF8 at caller)",
+      "wire_type": 2,
+      "evidence_va": "0x3f110",
+      "asm": "lsls r1,r0,#3; orr r1,r1,#2; bl 0x3797a; SBO size read; same shape as 0x3f064 (differs only in check-site/line consts 0x212 vs 0x203)"
+    },
+    "0x3efd0": {
+      "name": "WriteStringToArray variant for map-entry (wire 2, std::string w/ SBO)",
+      "wire_type": 2,
+      "evidence_va": "0x3efd0",
+      "asm": "lsls r1,r0,#3; orr r1,r1,#2; bl 0x3797a; SBO size read"
+    },
+    "0x3f1bc": {
+      "name": "WriteMessageToArray (wire 2: ByteSizeLong via vtable+0x3c, then _InternalSerialize via vtable+0x34)",
+      "wire_type": 2,
+      "evidence_va": "0x3f1bc",
+      "asm": "lsls r1,r0,#3; orr r1,r1,#2; bl 0x3797a; ldr r3,[r4]; ldr r3,[r3,#0x3c]; blx r3; bl 0x3797a; ldr r3,[r4]; ldr r3,[r3,#0x34]; blx r3"
+    },
+    "0x3efb4": {
+      "name": "WriteInt32ToArray (wire 0 varint, value sign-extended: asrs r3,r5,#0x1f)",
+      "wire_type": 0,
+      "evidence_va": "0x3efb4",
+      "asm": "lsls r1,r0,#3; bl 0x3797a(tag); asrs r3,r5,#0x1f; b.w 0x379b8 (WriteVarint64)"
+    },
+    "0x3ef60": {
+      "name": "WriteInt32ToArray (wire 0 varint, sign-extended; duplicate instantiation of 0x3efb4)",
+      "wire_type": 0,
+      "evidence_va": "0x3ef60",
+      "asm": "lsls r1,r0,#3; bl 0x3797a; asrs r3,r5,#0x1f; b.w 0x379b8"
+    },
+    "0x3ef7c": {
+      "name": "WriteInt64/UInt64ToArray (wire 0 varint, 64-bit lo/hi pair r2,r3)",
+      "wire_type": 0,
+      "evidence_va": "0x3ef7c",
+      "asm": "lsls r1,r0,#3; bl 0x3797a; r2=lo,r3=hi; b.w 0x379b8"
+    },
+    "0x3ef9a": {
+      "name": "WriteUInt32ToArray/WriteEnumToArray (wire 0 varint, zero-extended 32-bit, no sign extension)",
+      "wire_type": 0,
+      "evidence_va": "0x3ef9a",
+      "asm": "lsls r1,r0,#3; bl 0x3797a(tag); mov r0,r4; mov r1,r5; b.w 0x3797a(WriteVarint32 value)"
+    },
+    "0x3797a": {
+      "name": "WriteVarint32ToArray (internal; target,value -> new target)",
+      "wire_type": 0,
+      "evidence_va": "0x3797a",
+      "asm": "used for tags and 32-bit varint values"
+    },
+    "0x379b8": {
+      "name": "WriteVarint64ToArray (internal; target,lo,hi -> new target)",
+      "wire_type": 0,
+      "evidence_va": "0x379b8",
+      "asm": "used for 64-bit varint values"
+    },
+    "0x3f51c": {
+      "name": "VerifyUTF8StringNamedField (not a writer; validates a string field against the .rodata name)",
+      "wire_type": null,
+      "evidence_va": "0x3f51c",
+      "asm": "r3 = pc-relative name ptr (ldr r3,[pc,#imm]; add r3,pc)"
+    },
+    "0x3b838": {
+      "name": "tail-call target ending _InternalSerialize (unknown-fields/UnknownFieldSetLite tail)",
+      "wire_type": null,
+      "evidence_va": "0x3b838",
+      "asm": "b.w 0x3b838 from end of _InternalSerialize"
+    }
+  },
+  "summary": {
+    "java_crypto": "complete (ECDH secp256r1 + SEC1 compressed point hex; raw ECDH secret (no KDF); AES/CBC/PKCS5Padding encrypt/decrypt with (data,key,iv))",
+    "protobuf": {
+      "messages": 25,
+      "total_field_evidence_rows": 76,
+      "confirmed_named_fields": 34,
+      "fields_with_name": 34
+    },
+    "frame_header": "partial: 10-byte fixed prefix layout recovered from 3 decoder copies; writer & byte0/byte1 semantics unrecovered",
+    "notes": "Values marked confidence=confirmed are directly backed by instruction sequences cited by VA; inferred/unrecovered items are explicitly flagged. All addresses are link-time VAs in the stripped libxhslonglink.so (Thumb-2)."
+  }
+}

@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XHS 9.57.0 · 控制台</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="topbar-wrap">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-gem">X</span>
+        <div class="brand-text">
+          <div class="brand-title">XHS Console</div>
+          <span class="brand-ver">9.57.0</span>
+        </div>
+      </div>
+
+      <nav class="tabbar" aria-label="主导航">
+        <button class="tab-btn active" data-tab="login">快速开始</button>
+        <button class="tab-btn" data-tab="sessions">会话库 <span id="sessionCountBadge" class="badge">0</span></button>
+        <button class="tab-btn" data-tab="proxies">代理管理 <span id="proxyCountBadge" class="badge">0</span></button>
+        <button class="tab-btn" data-tab="playground">接口调试</button>
+        <button class="tab-btn" data-tab="logs">日志 <span id="logCountBadge" class="badge">0</span></button>
+      </nav>
+
+      <div class="topbar-controls">
+        <span id="fpModeGlobalBadge" class="pill pill-info topbar-subpill" title="每次新建虚拟设备均生成全维度独立唯一指纹">独立设备指纹</span>
+        <span id="pureStatusPill" class="pill pill-ok" title="纯本地离线签名，无需连接真机">本地纯协议</span>
+        <button id="btnThemeToggle" class="icon-btn" title="切换浅色 / 暗色主题" aria-label="切换主题">☾</button>
+        <button id="btnGlobalRefresh" class="icon-btn" title="刷新状态" aria-label="刷新">↻</button>
+      </div>
+    </header>
+  </div>
+
+  <main class="container">
+    <!-- ==================== TAB 1: QUICK START (DEVICE & LOGIN) ==================== -->
+    <section id="tab-login" class="tab-panel active">
+      <!-- Clean 3-Step Flow Guide -->
+      <div class="quick-steps" aria-label="使用流程">
+        <div class="quick-step">
+          <span class="quick-step-num">1</span>
+          <div class="quick-step-text">
+            <strong>创建虚拟设备</strong>
+            <span>一键初始化本地设备身份</span>
+          </div>
+        </div>
+        <span class="quick-step-arrow">→</span>
+        <div class="quick-step">
+          <span class="quick-step-num">2</span>
+          <div class="quick-step-text">
+            <strong>密码登录账号</strong>
+            <span>使用手机号与密码登录</span>
+          </div>
+        </div>
+        <span class="quick-step-arrow">→</span>
+        <button id="btnQuickGoPlayground" type="button" class="quick-step quick-step-action">
+          <span class="quick-step-num">3</span>
+          <div class="quick-step-text">
+            <strong>前往接口调试 ↗</strong>
+            <span>选择会话即可可视化浏览数据</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="grid-2-stretch">
+        <div class="col-stack">
+          <!-- Step 1: Virtual Device Card (Clean & Streamlined) -->
+          <div class="card card-hero">
+            <div class="card-head">
+              <div class="card-title-group">
+                <span class="step-badge">第 1 步</span>
+                <h3>创建虚拟设备</h3>
+              </div>
+              <div class="pill-row pill-row-tight">
+                <span id="virtualEnvBadge" class="pill pill-muted">环境: 自动</span>
+              </div>
+            </div>
+
+            <div class="form-grid-device">
+              <label class="field">
+                <span>模拟机型</span>
+                <select id="virtualModelPreset" class="select">
+                  <option value="random" selected>随机主流机型（推荐）</option>
+                  <optgroup label="海外 / 全球主流机型">
+                    <option value="pixel9_pro_android15">Google Pixel 9 Pro · Android 15</option>
+                    <option value="pixel8_pro_android14">Google Pixel 8 Pro · Android 14</option>
+                    <option value="pixel7_android14">Google Pixel 7 · Android 14</option>
+                    <option value="pixel6_android13">Google Pixel 6 · Android 13</option>
+                    <option value="pixel5_android14">Google Pixel 5 · Android 14</option>
+                    <option value="pixel4a_android11">Google Pixel 4a 5G · Android 11</option>
+                    <option value="galaxy_s25_ultra_android15">三星 Galaxy S25 Ultra · Android 15</option>
+                    <option value="galaxy_s24_ultra_android14">三星 Galaxy S24 Ultra · Android 14</option>
+                    <option value="galaxy_s24_android14">三星 Galaxy S24 · Android 14</option>
+                    <option value="galaxy_s23_android14">三星 Galaxy S23 Ultra · Android 14</option>
+                    <option value="galaxy_a54_android13">三星 Galaxy A54 5G · Android 13</option>
+                    <option value="galaxy_s21_android12">三星 Galaxy S21 5G · Android 12</option>
+                    <option value="oneplus_13_android15">OnePlus 13 · Android 15</option>
+                    <option value="sony_xperia_1v_android14">Sony Xperia 1 V · Android 14</option>
+                    <option value="moto_edge50_android14">Motorola Edge 50 Pro · Android 14</option>
+                  </optgroup>
+                  <optgroup label="国内主流机型">
+                    <option value="huawei_mate60_pro">华为 Mate 60 Pro · Android 12</option>
+                    <option value="huawei_pura70_pro">华为 Pura 70 Pro · Android 12</option>
+                    <option value="huawei_p60_pro">华为 P60 Pro · Android 12</option>
+                    <option value="honor_magic6_pro_android14">荣耀 Magic6 Pro · Android 14</option>
+                    <option value="xiaomi_15_android15">小米 15 · Android 15</option>
+                    <option value="xiaomi_14_android14">小米 14 · Android 14</option>
+                    <option value="xiaomi_13_android13">小米 13 · Android 13</option>
+                    <option value="xiaomi_11_android11">小米 11 · Android 11</option>
+                    <option value="redmi_k70_android14">Redmi K70 · Android 14</option>
+                    <option value="redmi_k60_android13">小米 Redmi K60 · Android 13</option>
+                    <option value="oppo_find_x8_android15">OPPO Find X8 · Android 15</option>
+                    <option value="oppo_find_x7_android14">OPPO Find X7 · Android 14</option>
+                    <option value="vivo_x200_android15">vivo X200 · Android 15</option>
+                    <option value="vivo_x100_android14">vivo X100 · Android 14</option>
+                    <option value="iqoo_12_android14">iQOO 12 · Android 14</option>
+                    <option value="oneplus_12_cn_android14">一加 12 · Android 14</option>
+                    <option value="realme_gt5_pro_android14">真我 GT5 Pro · Android 14</option>
+                  </optgroup>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>系统版本</span>
+                <select id="virtualAndroidVersion" class="select">
+                  <option value="" selected>跟随机型默认（推荐）</option>
+                  <option value="15">Android 15 (API 35)</option>
+                  <option value="14">Android 14 (API 34)</option>
+                  <option value="13">Android 13 (API 33)</option>
+                  <option value="12L">Android 12L (API 32)</option>
+                  <option value="12">Android 12 (API 31)</option>
+                  <option value="11">Android 11 (API 30)</option>
+                </select>
+              </label>
+            </div>
+            <div id="virtualDevicePreview" class="device-profile-bar" aria-live="polite"></div>
+
+            <div class="field" style="margin-bottom:10px;">
+              <div class="field-label-row">
+                <span>出站代理（选填 · 激活与后续登录共用，成功后自动绑定）</span>
+                <button id="btnJumpProxies" type="button" class="btn-link">管理代理池 →</button>
+              </div>
+              <div class="form-grid-proxy-pick">
+                <select id="loginProxyPreset" class="select">
+                  <option value="" selected>手动输入 / 直连</option>
+                </select>
+                <div class="form-row">
+                  <input id="loginProxy" type="text" class="input flex-1 mono" placeholder="国内可留空直连；海外建议提前填 socks5h://user:pass@host:port" />
+                  <button id="btnTestLoginProxy" type="button" class="btn btn-secondary btn-sm">测出口 IP</button>
+                </div>
+              </div>
+              <span id="loginProxyResult" class="label-muted"></span>
+            </div>
+
+            <div class="form-row" style="justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:4px;">
+              <label class="chk"><input id="virtualGpPreset" type="checkbox" /> <span>海外 GP 模式（建议配合海外代理）</span></label>
+              <button id="btnVirtualActivate" class="btn btn-primary" style="height:38px; padding:0 18px;">一键创建并激活</button>
+            </div>
+
+            <div id="virtualActivateSteps" class="pill-row hidden" style="margin-top:8px;"></div>
+
+            <details class="adv-drawer" style="margin-top:10px;">
+              <summary>更多设备选项（默认自动即可）</summary>
+              <div class="adv-drawer-body">
+                <div class="form-grid-2">
+                  <label class="field">
+                    <span>设备 Seed（可选）</span>
+                    <input id="virtualSeed" type="text" class="input mono" placeholder="留空自动随机" />
+                  </label>
+                  <label class="field">
+                    <span>会话名称（可选）</span>
+                    <input id="virtualSessionName" type="text" class="input mono" placeholder="留空自动命名" />
+                  </label>
+                </div>
+                <div class="check-row" style="margin:8px 0 0;">
+                  <label class="chk"><input id="virtualUploadProfile" type="checkbox" checked /> <span>激活后自动上报设备画像</span></label>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <!-- Step 2: Account Password Login Card -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title-group">
+                <span class="step-badge">第 2 步</span>
+                <h3>密码登录</h3>
+              </div>
+              <span class="pill pill-muted">仅支持密码登录</span>
+            </div>
+
+            <div class="form-grid-phone-simple">
+              <label class="field">
+                <span>区号</span>
+                <select id="loginZone" class="select">
+                  <option value="86" selected>+86 中国大陆</option>
+                  <option value="1">+1 美国 / 加拿大</option>
+                  <option value="852">+852 中国香港</option>
+                  <option value="853">+853 中国澳门</option>
+                  <option value="886">+886 中国台湾</option>
+                  <option value="65">+65 新加坡</option>
+                  <option value="60">+60 马来西亚</option>
+                  <option value="81">+81 日本</option>
+                  <option value="82">+82 韩国</option>
+                  <option value="44">+44 英国</option>
+                  <option value="61">+61 澳大利亚</option>
+                  <option value="64">+64 新西兰</option>
+                  <option value="66">+66 泰国</option>
+                  <option value="84">+84 越南</option>
+                  <option value="63">+63 菲律宾</option>
+                  <option value="62">+62 印度尼西亚</option>
+                  <option value="91">+91 印度</option>
+                  <option value="33">+33 法国</option>
+                  <option value="49">+49 德国</option>
+                  <option value="39">+39 意大利</option>
+                  <option value="34">+34 西班牙</option>
+                  <option value="31">+31 荷兰</option>
+                  <option value="7">+7 俄罗斯</option>
+                  <option value="971">+971 阿联酋</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>手机号</span>
+                <input id="loginPhone" type="text" class="input mono" placeholder="如 13800138000 或海外号码" />
+              </label>
+            </div>
+            <div id="loginEnvHint" class="hint-line subtle-hint" style="margin-top:-2px; margin-bottom:4px;"></div>
+
+            <div class="form-divider"></div>
+
+            <!-- Password Panel -->
+            <div id="loginPanelPwd" class="sub-panel">
+              <label class="field">
+                <span>账号密码</span>
+                <input id="loginPassword" type="password" class="input" placeholder="输入密码（仅本地加密发送，不存明文）" />
+              </label>
+              <div class="btn-row" style="margin-top:14px;">
+                <button id="btnPwdLogin" class="btn btn-primary">密码登录</button>
+                <span class="label-muted">登录成功后自动保存到会话库</span>
+              </div>
+            </div>
+
+            <!-- Collapsible Drawer: Common Login Options (Bootstrap Session / Env / Name) -->
+            <details class="adv-drawer" style="margin-top:12px;">
+              <summary>更多登录选项（环境 / 前置会话 / 保存名称）</summary>
+              <div class="adv-drawer-body">
+                <div class="form-grid-2">
+                  <label class="field">
+                    <span>环境偏好</span>
+                    <select id="loginEnvMode" class="select">
+                      <option value="auto" selected>自动判断</option>
+                      <option value="cn">国内（CN）</option>
+                      <option value="overseas">海外（GooglePlay）</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>前置会话</span>
+                    <select id="loginBaseSession" class="select">
+                      <option value="">自动（最新虚拟设备）</option>
+                      <option value="__guest__">不带 SID（纯游客）</option>
+                    </select>
+                  </label>
+                </div>
+                <div id="loginBaseSessionHint" class="hint-line hidden" style="margin:4px 0 8px;"></div>
+                <label class="field" style="margin-top:6px;">
+                  <span>保存会话名（可选）</span>
+                  <input id="loginSessionName" type="text" class="input mono" placeholder="留空自动命名" />
+                </label>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <!-- Right column: Clean Result Inspector -->
+        <div class="col-stretch">
+          <div class="card card-fill">
+            <div class="card-head">
+              <h3>运行结果</h3>
+              <div class="btn-row">
+                <button id="btnJumpSessions" type="button" class="btn btn-ghost btn-xs">会话库 →</button>
+                <button id="btnCopyLoginJson" type="button" class="btn btn-secondary btn-xs">复制 JSON</button>
+              </div>
+            </div>
+            <div id="loginStatusBadges" class="pill-row" style="margin-bottom:10px;">
+              <span class="pill pill-muted">就绪</span>
+            </div>
+            <div id="loginDiagCard" class="hidden" style="margin-bottom:10px;"></div>
+            <div id="loginSessionResult" class="kv-list">
+              <div class="empty-tip">点击左侧「一键创建并激活」或完成登录后，结果会实时显示在这里。</div>
+            </div>
+            <div class="sub-head-row">
+              <span class="sub-head">原始响应 JSON</span>
+            </div>
+            <pre id="loginRawJson" class="code-box flex-fill">// 暂无记录</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SESSION VAULT MANAGEMENT ==================== -->
+    <section id="tab-sessions" class="tab-panel">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">会话总数</span>
+          <div id="statTotalSessions" class="stat-value">0</div>
+          <div id="statSessionSplit" class="stat-sub">账号 0 · 游客 0</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">在线有效</span>
+          <div id="statValidSessions" class="stat-value">0</div>
+          <div id="statValidSub" class="stat-sub">支持一键批量校验</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">地域分布</span>
+          <div id="statClusterSplit" class="stat-value">CN 0 / INTL 0</div>
+          <div id="statClusterSub" class="stat-sub">自动匹配国内与海外域</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">已绑代理</span>
+          <div id="statProxyBound" class="stat-value">0</div>
+          <div id="statCapSub" class="stat-sub">支持静默续期</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>本地会话库</h3>
+          <div class="btn-row btn-row-wrap">
+            <button id="btnNewVirtualFromVault" class="btn btn-primary btn-sm">+ 新建虚拟设备</button>
+            <button id="btnOpenImportSession" class="btn btn-secondary btn-sm">导入会话</button>
+            <button id="btnCheckAllSessions" class="btn btn-secondary btn-sm">一键校验</button>
+            <button id="btnRefreshSessions" class="btn btn-ghost btn-sm">刷新</button>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="sessionSearch" type="text" class="input" placeholder="搜索会话名、昵称、手机号或机型…" />
+          </div>
+          <div class="filter-chips" id="sessionFilterChips">
+            <button type="button" class="chip active" data-sess-filter="all">全部</button>
+            <button type="button" class="chip" data-sess-filter="account">正式账号</button>
+            <button type="button" class="chip" data-sess-filter="guest">虚拟游客</button>
+            <button type="button" class="chip" data-sess-filter="cn">国内</button>
+            <button type="button" class="chip" data-sess-filter="intl">海外</button>
+            <button type="button" class="chip" data-sess-filter="proxy">已绑代理</button>
+            <button type="button" class="chip" data-sess-filter="valid">有效</button>
+          </div>
+        </div>
+
+        <div id="sessionsList" class="table-wrap"></div>
+      </div>
+
+      <!-- Inline Session Inspector -->
+      <div id="sessionInspectorCard" class="card full-row hidden">
+        <div class="card-head">
+          <h3>会话详情：<span id="sessionInspectorTitle" class="mono"></span></h3>
+          <div class="btn-row">
+            <button id="btnCopySessionJson" type="button" class="btn btn-secondary btn-xs">复制 JSON</button>
+            <button id="btnCloseSessionInspector" type="button" class="btn btn-ghost btn-xs">收起</button>
+          </div>
+        </div>
+        <pre id="sessionInspectorJson" class="code-box tall"></pre>
+      </div>
+
+      <!-- Collapsible Advanced Tool: Session Preload -->
+      <details id="sessionPreloadCard" class="adv-drawer card-drawer">
+        <summary>高级工具：冷启动配置预加载预览（Preload）</summary>
+        <div class="adv-drawer-body">
+          <div class="form-grid-2" style="margin-bottom:8px;">
+            <label class="field">
+              <span>目标会话</span>
+              <select id="sessionPreloadSelect" class="select">
+                <option value="">自动（沿用最新会话）</option>
+              </select>
+            </label>
+            <div class="field">
+              <span>模式（默认仅本地预览）</span>
+              <div class="check-row" style="margin:6px 0 0;">
+                <label class="chk"><input id="sessionPreloadDryRun" type="checkbox" checked /> <span>仅预览（dry_run）</span></label>
+                <label class="chk"><input id="sessionPreloadEnabled" type="checkbox" /> <span>允许发网（enabled）</span></label>
+                <button id="btnSessionPreload" type="button" class="btn btn-secondary btn-xs">执行预览</button>
+              </div>
+            </div>
+          </div>
+          <pre id="sessionPreloadResult" class="code-box small">// 点击「执行预览」查看预加载计划</pre>
+        </div>
+      </details>
+    </section>
+
+    <!-- ==================== TAB 2.5: PROXY POOL MANAGEMENT ==================== -->
+    <section id="tab-proxies" class="tab-panel">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">代理总数</span>
+          <div id="statTotalProxies" class="stat-value">0</div>
+          <div id="statProxySchemeSplit" class="stat-sub">SOCKS 0 · HTTP 0</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">检测可用</span>
+          <div id="statOkProxies" class="stat-value">0</div>
+          <div id="statOkProxiesSub" class="stat-sub">支持一键批量测速</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">异常不可达</span>
+          <div id="statFailProxies" class="stat-value">0</div>
+          <div id="statFailProxiesSub" class="stat-sub">待测 0 条</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">已绑会话</span>
+          <div id="statProxyBoundSessions" class="stat-value">0</div>
+          <div id="statProxyBoundSub" class="stat-sub">可一键绑定到多个会话</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>添加代理</h3>
+          <span class="label-muted">密码自动脱敏展示，支持 HTTP / HTTPS / SOCKS5</span>
+        </div>
+
+        <div class="form-grid-proxy-add">
+          <label class="field">
+            <span>代理地址</span>
+            <input id="proxyAddUrl" type="text" class="input mono" placeholder="socks5h://user:pass@host:port 或 http://host:port 或 host:port:user:pass" />
+          </label>
+          <label class="field">
+            <span>名称 / 备注（可选）</span>
+            <input id="proxyAddName" type="text" class="input" placeholder="如 美国住宅 #1" />
+          </label>
+          <label class="field">
+            <span>地区</span>
+            <select id="proxyAddRegion" class="select">
+              <option value="AUTO" selected>自动识别</option>
+              <option value="US">US 美国</option>
+              <option value="HK">HK 中国香港</option>
+              <option value="TW">TW 中国台湾</option>
+              <option value="JP">JP 日本</option>
+              <option value="SG">SG 新加坡</option>
+              <option value="KR">KR 韩国</option>
+              <option value="GB">GB 英国</option>
+              <option value="DE">DE 德国</option>
+              <option value="AU">AU 澳大利亚</option>
+              <option value="CA">CA 加拿大</option>
+              <option value="AE">AE 阿联酋</option>
+              <option value="CN">CN 中国大陆</option>
+              <option value="OTHER">其他</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="btn-row btn-row-wrap" style="margin-top:10px; justify-content:space-between;">
+          <div class="btn-row">
+            <button id="btnAddAndTestProxy" type="button" class="btn btn-primary btn-sm">添加并测速</button>
+            <button id="btnAddProxy" type="button" class="btn btn-secondary btn-sm">仅保存</button>
+          </div>
+          <span id="proxyAddStatus" class="label-muted"></span>
+        </div>
+
+        <details class="adv-drawer" style="margin-top:12px;">
+          <summary>批量导入代理（每行一条，支持 名称 | 地址 | 地区）</summary>
+          <div class="adv-drawer-body">
+            <textarea id="proxyBatchInput" class="textarea mono" rows="4" placeholder="# 每行一条，例如：&#10;美国住宅1 | socks5h://user:pass@1.2.3.4:1080 | US&#10;http://5.6.7.8:8080"></textarea>
+            <div class="btn-row" style="margin-top:8px; justify-content:flex-end;">
+              <button id="btnBatchImportProxies" type="button" class="btn btn-primary btn-sm">批量导入</button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>本地代理池</h3>
+          <div class="btn-row btn-row-wrap">
+            <button id="btnTestAllProxies" type="button" class="btn btn-primary btn-sm">全部测速</button>
+            <button id="btnRefreshProxies" type="button" class="btn btn-ghost btn-sm">刷新</button>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="proxySearch" type="text" class="input" placeholder="搜索名称、主机、地区、出口 IP…" />
+          </div>
+          <div class="filter-chips" id="proxyFilterChips">
+            <button type="button" class="chip active" data-proxy-filter="all">全部</button>
+            <button type="button" class="chip" data-proxy-filter="ok">可用</button>
+            <button type="button" class="chip" data-proxy-filter="failed">异常</button>
+            <button type="button" class="chip" data-proxy-filter="untested">未测</button>
+            <button type="button" class="chip" data-proxy-filter="bound">已绑会话</button>
+          </div>
+        </div>
+
+        <div id="proxiesList" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: API PLAYGROUND ==================== -->
+    <section id="tab-playground" class="tab-panel">
+      <div class="playground-layout">
+        <aside class="playground-sidebar">
+          <div class="card">
+            <div class="card-head" style="margin-bottom:12px;">
+              <div class="seg-group seg-group-neutral sidebar-seg" style="width:100%; justify-content:space-between;">
+                <button class="seg-btn active flex-1" data-side-tab="presets">常用接口</button>
+                <button class="seg-btn flex-1" data-side-tab="catalog">接口库</button>
+                <button class="seg-btn flex-1" data-side-tab="cache">缓存 <span id="cacheCountBadge" class="badge">0</span></button>
+                <button class="seg-btn flex-1" data-side-tab="history">历史</button>
+              </div>
+            </div>
+
+            <div id="side-tab-presets" class="side-panel">
+              <div id="presetList" class="preset-list"></div>
+            </div>
+
+            <div id="side-tab-catalog" class="side-panel hidden">
+              <div class="form-row" style="margin-bottom:8px;">
+                <input id="catalogSearch" type="text" class="input flex-1" placeholder="搜索路径或关键字，如 search / note" />
+                <button id="btnCatalogSearch" class="btn btn-secondary btn-sm">搜</button>
+              </div>
+              <div class="form-row" style="margin-bottom:8px;">
+                <select id="catalogMapSource" class="select flex-1">
+                  <option value="">来源筛选：全部</option>
+                  <option value="deep_static">深度静态解析</option>
+                  <option value="dynamic_mitm">动态抓包解析</option>
+                  <option value="static_dex">基础静态解析</option>
+                  <option value="unresolved">未解析</option>
+                </select>
+              </div>
+              <div class="hint-line" style="margin:0 0 8px;">共收录：<span id="catalogCountBadge" class="pill pill-muted">加载中</span></div>
+              <div id="catalogList" class="catalog-list"></div>
+            </div>
+
+            <div id="side-tab-cache" class="side-panel hidden">
+              <div class="form-row" style="margin-bottom:8px;">
+                <input id="cacheSearch" type="text" class="input flex-1" placeholder="搜索缓存的笔记、作者或 ID…" />
+                <button id="btnCacheRefresh" type="button" class="btn btn-secondary btn-sm" title="刷新缓存">↻</button>
+              </div>
+              <div class="filter-chips" id="cacheFilterChips" style="margin-bottom:8px;">
+                <button type="button" class="chip active" data-cache-filter="all">全部</button>
+                <button type="button" class="chip" data-cache-filter="note_detail">详情</button>
+                <button type="button" class="chip" data-cache-filter="note_feed">笔记流</button>
+                <button type="button" class="chip" data-cache-filter="comment">评论</button>
+                <button type="button" class="chip" data-cache-filter="user">用户</button>
+              </div>
+              <div class="cache-stats-row">
+                <span id="cacheStatsLine" class="label-muted">本地缓存：0 条</span>
+                <button id="btnCacheClear" type="button" class="btn btn-ghost btn-xs">清空</button>
+              </div>
+              <div id="cacheList" class="cache-list"></div>
+            </div>
+
+            <div id="side-tab-history" class="side-panel hidden">
+              <div id="historyList" class="history-list"></div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="col-stack">
+          <div class="card">
+            <div class="card-head">
+              <h3>发送请求</h3>
+              <div class="btn-row">
+                <span class="hint-inline">Ctrl+Enter 发送</span>
+                <button id="btnToggleReqAdvanced" type="button" class="btn btn-ghost btn-xs">高级选项 ▾</button>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <select id="apiMethod" class="select method-select" data-glass-method="true">
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+                <option value="PUT">PUT</option>
+                <option value="DELETE">DELETE</option>
+              </select>
+              <input id="apiUrl" type="text" class="input flex-1 mono" value="https://edith.xiaohongshu.com/api/sns/v1/system_service/config?launchtimes=1" />
+              <button id="btnApiDryRun" class="btn btn-secondary">仅试算</button>
+              <button id="btnApiSend" class="btn btn-primary">发送</button>
+              <button id="btnApiForceRefresh" type="button" class="btn btn-ghost" title="忽略本地缓存，重新拉取最新数据">↻ 最新</button>
+            </div>
+
+            <div class="form-grid-3" style="margin-top:12px;">
+              <label class="field">
+                <span>使用会话</span>
+                <select id="apiSessionSelect" class="select">
+                  <option value="">默认游客态</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>签名方式</span>
+                <select id="apiSignMode" class="select">
+                  <option value="pure" selected>全栈签名（推荐）</option>
+                  <option value="offline_only">仅 shield 签名</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Body 格式</span>
+                <select id="apiContentType" class="select">
+                  <option value="application/json; charset=utf-8">JSON</option>
+                  <option value="application/x-www-form-urlencoded">Form 表单</option>
+                </select>
+              </label>
+            </div>
+
+            <div id="reqAdvSummary" class="pill-row pill-row-tight" style="margin:-2px 0 6px;"></div>
+
+            <div id="reqAdvancedPanel" class="req-adv-panel hidden">
+              <div class="form-grid-proxy" style="margin-top:4px;">
+                <label class="field">
+                  <span>代理模式</span>
+                  <select id="apiProxyMode" class="select">
+                    <option value="auto" selected>跟随会话代理</option>
+                    <option value="saved">代理池选择</option>
+                    <option value="custom">自定义临时代理</option>
+                    <option value="direct">直连</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span id="apiProxyStatusLabel">当前出口：直连</span>
+                  <div class="form-row">
+                    <input id="apiCustomProxy" type="text" class="input flex-1 mono" placeholder="socks5h://user:pass@host:port" disabled />
+                    <div id="apiSavedProxyWrap" class="flex-1 hidden">
+                      <select id="apiSavedProxySelect" class="select">
+                        <option value="">请先在代理管理中添加代理</option>
+                      </select>
+                    </div>
+                    <button id="btnTestApiProxy" type="button" class="btn btn-secondary btn-sm">测 IP</button>
+                  </div>
+                </label>
+                <label class="field">
+                  <span>TLS 模拟</span>
+                  <select id="apiImpersonate" class="select">
+                    <option value="">默认</option>
+                    <option value="safari172_ios">safari172_ios</option>
+                    <option value="chrome124">chrome124</option>
+                    <option value="chrome131">chrome131</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="form-grid-2" style="margin-top:4px;">
+                <label class="field">
+                  <span>xy-tt 策略</span>
+                  <select id="callTtPolicy" class="select">
+                    <option value="auto" selected>auto（默认）</option>
+                    <option value="off">off</option>
+                    <option value="require">require</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Cookie 策略</span>
+                  <select id="callCookiePolicy" class="select">
+                    <option value="session" selected>session（内存）</option>
+                    <option value="off">off</option>
+                    <option value="persist">persist</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="check-row" style="margin:4px 0 2px;">
+                <label class="chk"><input id="apiAutoCluster" type="checkbox" checked /> <span>自动匹配国内/海外域名</span></label>
+                <label class="chk"><input id="apiSkipTt" type="checkbox" /> <span>跳过 xy-tt</span></label>
+                <label class="chk"><input id="callAuthPathsRewrite" type="checkbox" checked /> <span>认证路径跟随域簇切换</span></label>
+              </div>
+            </div>
+
+            <div class="mini-tabs">
+              <button class="mini-tab active" data-req-tab="query">Query 参数</button>
+              <button class="mini-tab" data-req-tab="body">Body</button>
+              <button class="mini-tab" data-req-tab="headers">自定义 Headers</button>
+            </div>
+
+            <div id="req-tab-query" class="mini-panel active">
+              <div id="queryRows" class="kv-editor"></div>
+              <button id="btnAddQueryRow" class="btn btn-ghost btn-sm" style="margin-top:8px;">+ 添加参数</button>
+            </div>
+
+            <div id="req-tab-body" class="mini-panel">
+              <textarea id="apiBody" class="textarea mono" rows="5" placeholder='输入 JSON 或 key=value 表单内容'></textarea>
+              <div class="btn-row" style="margin-top:8px;">
+                <button id="btnFormatBody" class="btn btn-ghost btn-sm">格式化</button>
+                <button id="btnCompactBody" class="btn btn-ghost btn-sm">压缩</button>
+              </div>
+            </div>
+
+            <div id="req-tab-headers" class="mini-panel">
+              <div id="headerRows" class="kv-editor"></div>
+              <button id="btnAddHeaderRow" class="btn btn-ghost btn-sm" style="margin-top:8px;">+ 添加 Header</button>
+            </div>
+          </div>
+
+          <!-- Response & Interactive Visual Card -->
+          <div class="card" id="apiRespCard">
+            <div class="card-head" style="margin-bottom:10px;">
+              <h3>响应结果</h3>
+              <div class="btn-row btn-row-wrap">
+                <label class="chk" style="font-size:12px;">
+                  <input id="apiUseCache" type="checkbox" checked /> <span>优先读缓存</span>
+                </label>
+                <label class="chk" style="font-size:12px;">
+                  <input id="apiAutoVisual" type="checkbox" checked /> <span>自动可视化</span>
+                </label>
+                <button id="btnOpenJsonPreview" type="button" class="btn btn-ghost btn-xs">导入 JSON 预览</button>
+                <button id="btnCopyApiResp" type="button" class="btn btn-secondary btn-xs">复制</button>
+              </div>
+            </div>
+
+            <div id="respBreadcrumbBar" class="resp-breadcrumb-bar hidden">
+              <button id="btnRespNavBack" type="button" class="btn btn-secondary btn-xs resp-nav-back" title="返回 (Alt+←)">← 返回</button>
+              <div id="respBreadcrumbTrail" class="resp-breadcrumb-trail" aria-label="浏览路径"></div>
+              <div class="resp-nav-right">
+                <button id="btnRespNavForward" type="button" class="btn btn-ghost btn-xs hidden" title="前进 (Alt+→)">前进 →</button>
+                <button id="btnRespNavClear" type="button" class="btn btn-ghost btn-xs" title="清空路径">×</button>
+              </div>
+            </div>
+
+            <div id="apiRespMeta" class="pill-row" style="margin-bottom:4px;">
+              <span class="pill pill-muted">等待发送</span>
+            </div>
+
+            <div id="apiCacheBanner" class="cache-banner hidden"></div>
+
+            <div class="mini-tabs">
+              <button class="mini-tab active" data-resp-tab="visual">可视化 <span id="visTabBadge" class="badge hidden"></span></button>
+              <button class="mini-tab" data-resp-tab="json">JSON</button>
+              <button class="mini-tab" data-resp-tab="raw">原始文本</button>
+              <button class="mini-tab" data-resp-tab="reqheaders">请求头</button>
+              <button class="mini-tab" data-resp-tab="respheaders">响应头</button>
+            </div>
+
+            <div id="resp-tab-visual" class="mini-panel active">
+              <div id="apiRespVisual" class="vis-container">
+                <div class="vis-empty">
+                  <div class="vis-empty-icon">✦</div>
+                  <div>在左侧选择一个常用接口并点击「发送」，即可在这里直接浏览图文笔记、评论与用户卡片。</div>
+                </div>
+              </div>
+            </div>
+            <div id="resp-tab-json" class="mini-panel">
+              <div class="json-toolbar">
+                <div class="search-box vis-search-box">
+                  <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input id="jsonSearchInput" type="text" class="input" placeholder="搜索字段或值…" />
+                </div>
+                <span id="jsonSearchCount" class="label-muted mono"></span>
+                <div class="seg-group seg-group-neutral" style="margin-left:auto;">
+                  <button id="btnJsonTreeMode" type="button" class="seg-btn active">树形</button>
+                  <button id="btnJsonPlainMode" type="button" class="seg-btn">纯文本</button>
+                </div>
+                <button id="btnJsonExpandAll" type="button" class="btn btn-ghost btn-xs">展开</button>
+                <button id="btnJsonCollapseAll" type="button" class="btn btn-ghost btn-xs">折叠</button>
+              </div>
+              <div id="apiRespJsonTree" class="jtree-wrap">
+                <div class="empty-tip">// 发送请求后查看格式化 JSON</div>
+              </div>
+              <pre id="apiRespJson" class="code-box tall hidden">// 发送请求后查看结果</pre>
+            </div>
+            <div id="resp-tab-raw" class="mini-panel">
+              <pre id="apiRespRaw" class="code-box tall"></pre>
+            </div>
+            <div id="resp-tab-reqheaders" class="mini-panel">
+              <pre id="apiRespReqHeaders" class="code-box tall"></pre>
+            </div>
+            <div id="resp-tab-respheaders" class="mini-panel">
+              <pre id="apiRespRespHeaders" class="code-box tall"></pre>
+            </div>
+          </div>
+
+          <div class="card card-compact" id="apiSchemaCard">
+            <div class="card-head" style="margin-bottom:0;">
+              <h3>接口字段结构（Schema）</h3>
+              <div class="btn-row">
+                <span id="apiSchemaBadge" class="pill pill-muted">未选择</span>
+                <button id="btnToggleSchema" type="button" class="btn btn-secondary btn-xs">展开</button>
+              </div>
+            </div>
+            <div id="apiSchemaBody" class="hidden" style="margin-top:10px;">
+              <div id="apiSchemaHint" class="hint-line">从左侧「接口库」选择端点后自动展示请求/响应字段定义。</div>
+              <div id="apiSchemaContent"></div>
+            </div>
+          </div>
+
+          <div class="card card-compact" id="imCodecCard">
+            <div class="card-head" style="margin-bottom:0;">
+              <h3>IM 长连离线解码工具</h3>
+              <div class="btn-row">
+                <span id="imSchemaBadge" class="pill pill-muted">加载中…</span>
+                <button id="btnToggleImCodec" type="button" class="btn btn-secondary btn-xs">展开</button>
+              </div>
+            </div>
+            <div id="imCodecBody" class="hidden" style="margin-top:10px;">
+              <div id="imSchemaSummary" class="hint-line">正在加载 Schema…</div>
+              <div class="im-grid" style="margin-top:10px;">
+                <label class="field">
+                  <span>帧 Hex</span>
+                  <textarea id="imFrameHex" class="textarea mono" rows="3" placeholder="粘贴十六进制帧数据，或点击下方生成心跳帧"></textarea>
+                </label>
+                <div class="form-row">
+                  <label class="field flex-1">
+                    <span>AES Key（可选）</span>
+                    <input id="imAesKey" type="text" class="input mono" placeholder="64 位 Hex" />
+                  </label>
+                  <label class="field flex-1">
+                    <span>AES IV（可选）</span>
+                    <input id="imAesIv" type="text" class="input mono" placeholder="32 位 Hex" />
+                  </label>
+                </div>
+              </div>
+              <div class="btn-row" style="margin-top:8px;">
+                <button id="btnImDecode" type="button" class="btn btn-primary btn-sm">解包解码</button>
+                <button id="btnImPing" type="button" class="btn btn-secondary btn-sm">生成 Ping</button>
+                <button id="btnImPong" type="button" class="btn btn-secondary btn-sm">生成 Pong</button>
+                <button id="btnImCopyFrame" type="button" class="btn btn-ghost btn-sm">复制帧</button>
+              </div>
+              <div class="im-grid" style="margin-top:10px;">
+                <label class="field">
+                  <span>server_key.pub（可选）</span>
+                  <textarea id="imKeyPubText" class="textarea mono" rows="3" placeholder="3 行文本：公钥 / 时间戳 / TTL"></textarea>
+                </label>
+              </div>
+              <div class="btn-row" style="margin-top:8px;">
+                <button id="btnImParseKeypub" type="button" class="btn btn-secondary btn-sm">解析公钥文件</button>
+                <button id="btnImCopyResult" type="button" class="btn btn-ghost btn-sm">复制结果</button>
+              </div>
+              <pre id="imDecodeResult" class="code-box tall">// 解码结果将显示在这里</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: LOGS ==================== -->
+    <section id="tab-logs" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h3>操作日志</h3>
+          <button id="btnRefreshLogs" class="btn btn-secondary btn-sm">刷新</button>
+        </div>
+        <div class="toolbar-row">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="logSearch" type="text" class="input" placeholder="搜索路径、动作或状态码…" />
+          </div>
+          <div class="filter-chips" id="logFilterChips">
+            <button type="button" class="chip active" data-log-filter="all">全部</button>
+            <button type="button" class="chip" data-log-filter="err">失败</button>
+            <button type="button" class="chip" data-log-filter="api">API</button>
+            <button type="button" class="chip" data-log-filter="auth">登录/设备</button>
+            <button type="button" class="chip" data-log-filter="session">会话</button>
+            <button type="button" class="chip" data-log-filter="proxy">代理</button>
+          </div>
+        </div>
+        <div id="logsContainer" class="logs-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Session Proxy Modal -->
+  <div id="sessionProxyModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="card-head">
+        <h3>设置代理：<span id="editSessProxyTitle" class="mono"></span></h3>
+        <button id="btnCloseSessProxyModal" class="btn btn-ghost btn-sm">关闭</button>
+      </div>
+      <label class="field" style="margin-bottom:10px;">
+        <span>从代理池选择（可选）</span>
+        <select id="editSessProxyPreset" class="select">
+          <option value="">手动输入代理地址</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>代理地址（留空表示直连）</span>
+        <input id="editSessProxyInput" type="text" class="input mono" placeholder="如 socks5h://user:pass@host:port 或 http://host:port" />
+      </label>
+      <div id="editSessProxyTestOut" class="hint-line" style="min-height:18px;"></div>
+      <div class="btn-row btn-row-wrap" style="margin-top:16px; justify-content:space-between;">
+        <div class="btn-row">
+          <button id="btnTestSessProxyModal" type="button" class="btn btn-secondary btn-sm">测试连通性</button>
+          <button id="btnClearSessProxyModal" type="button" class="btn btn-danger btn-sm">恢复直连</button>
+        </div>
+        <div class="btn-row">
+          <button id="btnCancelSessProxyModal" type="button" class="btn btn-ghost btn-sm">取消</button>
+          <button id="btnSaveSessProxyModal" type="button" class="btn btn-primary btn-sm">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Proxy Edit Modal -->
+  <div id="proxyEditModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="card-head">
+        <h3>编辑代理</h3>
+        <button id="btnCloseProxyEditModal" class="btn btn-ghost btn-sm">关闭</button>
+      </div>
+      <div class="form-grid-2" style="margin-bottom:10px;">
+        <label class="field">
+          <span>名称</span>
+          <input id="editProxyName" type="text" class="input" placeholder="如 美国住宅 #1" />
+        </label>
+        <label class="field">
+          <span>地区</span>
+          <select id="editProxyRegion" class="select">
+            <option value="AUTO">自动识别</option>
+            <option value="US">US 美国</option>
+            <option value="HK">HK 中国香港</option>
+            <option value="TW">TW 中国台湾</option>
+            <option value="JP">JP 日本</option>
+            <option value="SG">SG 新加坡</option>
+            <option value="KR">KR 韩国</option>
+            <option value="GB">GB 英国</option>
+            <option value="DE">DE 德国</option>
+            <option value="AU">AU 澳大利亚</option>
+            <option value="CA">CA 加拿大</option>
+            <option value="AE">AE 阿联酋</option>
+            <option value="CN">CN 中国大陆</option>
+            <option value="OTHER">其他</option>
+          </select>
+        </label>
+      </div>
+      <label class="field" style="margin-bottom:10px;">
+        <span>更换代理地址（可选，留空保持原地址不变）</span>
+        <input id="editProxyUrl" type="text" class="input mono" placeholder="留空不修改原代理地址与凭据" />
+        <span id="editProxyMaskedHint" class="label-muted mono"></span>
+      </label>
+      <label class="field">
+        <span>备注（可选）</span>
+        <input id="editProxyNote" type="text" class="input" placeholder="用途、套餐到期时间等" />
+      </label>
+      <div class="btn-row" style="margin-top:16px; justify-content:flex-end;">
+        <button id="btnCancelProxyEditModal" type="button" class="btn btn-ghost btn-sm">取消</button>
+        <button id="btnSaveProxyEditModal" type="button" class="btn btn-primary btn-sm">保存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Proxy Bind to Sessions Modal -->
+  <div id="proxyBindModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="card-head">
+        <h3>绑定代理到会话：<span id="bindProxyTitle" class="mono"></span></h3>
+        <button id="btnCloseProxyBindModal" class="btn btn-ghost btn-sm">关闭</button>
+      </div>
+      <div id="bindProxyMaskedSub" class="hint-line mono" style="margin-bottom:10px;"></div>
+      <div id="bindProxySessionList" class="bind-session-list"></div>
+      <div class="btn-row" style="margin-top:16px; justify-content:flex-end;">
+        <button id="btnCancelProxyBindModal" type="button" class="btn btn-ghost btn-sm">取消</button>
+        <button id="btnConfirmProxyBindModal" type="button" class="btn btn-primary btn-sm">确认绑定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import CLI Session Modal -->
+  <div id="importSessionModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="card-head">
+        <h3>导入会话</h3>
+        <button id="btnCloseImportModal" class="btn btn-ghost btn-sm">关闭</button>
+      </div>
+      <label class="field" style="margin-bottom:12px;">
+        <span>选择本地会话文件</span>
+        <select id="importToolFileSelect" class="select mono">
+          <option value="">加载中…</option>
+        </select>
+      </label>
+      <div class="form-grid-2">
+        <label class="field">
+          <span>保存名称（可选）</span>
+          <input id="importSessionName" type="text" class="input mono" placeholder="留空沿用原名" />
+        </label>
+        <label class="field">
+          <span>绑定代理（可选）</span>
+          <input id="importSessionProxy" type="text" class="input mono" placeholder="留空直连" />
+        </label>
+      </div>
+      <div class="btn-row" style="margin-bottom:12px;">
+        <button id="btnImportFromFile" type="button" class="btn btn-primary btn-sm">导入文件</button>
+      </div>
+      <details class="details-box">
+        <summary>或粘贴会话 JSON</summary>
+        <textarea id="importRawJson" class="textarea mono" rows="6" style="margin-top:8px;" placeholder='{"sid":"...","id_token":"...","device_id":"..."}'></textarea>
+        <div class="btn-row" style="margin-top:8px; justify-content:flex-end;">
+          <button id="btnImportFromJson" type="button" class="btn btn-secondary btn-sm">导入 JSON</button>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- Local JSON Visual Preview Modal -->
+  <div id="jsonPreviewModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="card-head">
+        <h3>本地 JSON 可视化预览</h3>
+        <button id="btnCloseJsonPreview" class="btn btn-ghost btn-sm">关闭</button>
+      </div>
+      <div class="form-row" style="margin-bottom:10px;">
+        <input id="jsonPreviewFileInput" type="file" accept=".json,application/json,text/plain" class="input flex-1" style="padding:6px 10px;" />
+      </div>
+      <textarea id="jsonPreviewTextarea" class="textarea mono" rows="8" placeholder='粘贴接口返回的 JSON 内容，无需联网即可可视化预览…'></textarea>
+      <div class="btn-row" style="margin-top:14px; justify-content:flex-end;">
+        <button id="btnClearJsonPreview" type="button" class="btn btn-ghost btn-sm">清空</button>
+        <button id="btnApplyJsonPreview" type="button" class="btn btn-primary btn-sm">立即预览</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/visualizer.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

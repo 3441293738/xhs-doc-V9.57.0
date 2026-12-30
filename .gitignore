@@ -1,0 +1,36 @@
+# Python & PyInstaller build artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+*.spec
+
+# Runtime sessions, credentials, and state caches (NEVER commit)
+local_sessions/
+*.session.json
+dynamic/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+sms_risk_state.json
+sms_test_matrix_state.json
+risk_ledger.json
+
+# Raw captures, proxies, and binary packages
+*.jsonl
+!analysis/*.jsonl
+*.pcap
+*.pcapng
+*.har
+*.apk
+*.xapk
+*.so
+*.exe
+*.log
+.env
+.env.*
+!.env.example

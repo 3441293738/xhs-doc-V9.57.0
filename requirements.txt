@@ -1,0 +1,13 @@
+# Core pure-Python runtime dependencies
+cryptography>=42.0.0
+requests>=2.31.0
+PySocks>=1.7.1
+
+# Local Web Console (app-web)
+flask>=3.0.0
+
+# Optional: TLS/HTTP2 impersonation (e.g. chrome131_android for GP 9570903 profile)
+# curl_cffi>=0.7.0
+
+# Optional: Package app-web as a standalone Windows EXE (python build_exe.py)
+# pyinstaller>=6.0.0

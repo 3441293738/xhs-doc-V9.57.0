@@ -1,0 +1,896 @@
+{
+  "generated_at": "2026-12-27T21:23:25",
+  "apk": "com.xingin.xhs_9.57.0.apk",
+  "endpoints_source": "api_endpoints.jsonl",
+  "dex_files_scanned": [
+    "classes.dex",
+    "classes2.dex",
+    "classes3.dex",
+    "classes4.dex",
+    "classes5.dex",
+    "classes6.dex",
+    "classes7.dex",
+    "classes8.dex",
+    "classes9.dex",
+    "classes10.dex",
+    "classes11.dex",
+    "classes12.dex",
+    "classes13.dex",
+    "classes14.dex",
+    "classes15.dex",
+    "classes16.dex",
+    "classes17.dex",
+    "classes18.dex",
+    "classes19.dex",
+    "classes20.dex",
+    "classes21.dex",
+    "classes22.dex",
+    "classes23.dex"
+  ],
+  "dex_count": 23,
+  "endpoint_total": 3353,
+  "coverage": {
+    "endpoints_with_generic_signature": 3333,
+    "endpoints_with_body_param": 677,
+    "endpoints_with_request_dto": 495,
+    "endpoints_with_request_dto_pct": 14.76,
+    "endpoints_with_response_dto": 2227,
+    "endpoints_with_response_dto_pct": 66.42,
+    "endpoints_with_both_request_and_response_dto": 322,
+    "endpoints_with_any_dto": 2400,
+    "endpoints_with_any_dto_pct": 71.58,
+    "endpoints_with_map_body": 54,
+    "endpoints_without_body": 2676,
+    "endpoints_response_not_app_dto": 1126
+  },
+  "dto": {
+    "unique_dto_classes_referenced": 1662,
+    "unique_dto_classes_including_nested": 5123,
+    "dto_class_count": 5123,
+    "own_instance_fields_total": 26730,
+    "fields_including_inherited_total": 28355,
+    "fields_with_explicit_json_key": 21701,
+    "fields_with_field_name_fallback": 6654,
+    "explicit_json_key_pct": 76.53,
+    "field_annotation_type_counts": {
+      "Lod/c;": 21701,
+      "Ldalvik/annotation/Signature;": 2299,
+      "Lod/a;": 35,
+      "Lod/b;": 19,
+      "Ljava/lang/Deprecated;": 2,
+      "Lyb7/e;": 1
+    },
+    "top_request_dtos": [
+      {
+        "class": "Lnz4/l;",
+        "endpoints": 10
+      },
+      {
+        "class": "Lgzd/b;",
+        "endpoints": 8
+      },
+      {
+        "class": "Lxb6/r2;",
+        "endpoints": 7
+      },
+      {
+        "class": "Lkrb/o;",
+        "endpoints": 6
+      },
+      {
+        "class": "Lye4/a;",
+        "endpoints": 5
+      },
+      {
+        "class": "Lye4/c;",
+        "endpoints": 5
+      },
+      {
+        "class": "Lex7/a;",
+        "endpoints": 4
+      },
+      {
+        "class": "Lnz4/d;",
+        "endpoints": 3
+      },
+      {
+        "class": "Lnz4/f;",
+        "endpoints": 3
+      },
+      {
+        "class": "Lcom/xingin/alpha/goods/prepare/category/bean/GoodsAddReqData;",
+        "endpoints": 3
+      },
+      {
+        "class": "LStoreGeneralReq;",
+        "endpoints": 3
+      },
+      {
+        "class": "Lcom/xingin/commercial/goodsdetail/entities/c3;",
+        "endpoints": 3
+      },
+      {
+        "class": "Lcom/xingin/entities/notedetail/h;",
+        "endpoints": 3
+      },
+      {
+        "class": "Lkrb/p;",
+        "endpoints": 2
+      },
+      {
+        "class": "Lkrb/q;",
+        "endpoints": 2
+      },
+      {
+        "class": "Lg9d/b;",
+        "endpoints": 2
+      },
+      {
+        "class": "Lsid/b;",
+        "endpoints": 2
+      },
+      {
+        "class": "Lkc7/t;",
+        "endpoints": 2
+      },
+      {
+        "class": "Lcom/xingin/xhs/pay/lib/entities/MerchantOpeRequest;",
+        "endpoints": 2
+      },
+      {
+        "class": "Lcom/xingin/xybridge/tracker/BridgeConfigRequestBody;",
+        "endpoints": 2
+      },
+      {
+        "class": "Lcom/xingin/net/gen/model/Edith2ApiSnsV1UserLoginGetuiPostRequestBody;",
+        "endpoints": 2
+      },
+      {
+        "class": "Lzu/n0;",
+        "endpoints": 2
+      },
+      {
+        "class": "Lf20/k;",
+        "endpoints": 2
+      },
+      {
+        "class": "Lea1/d;",
+        "endpoints": 2
+      },
+      {
+        "class": "Lea1/g;",
+        "endpoints": 2
+      }
+    ],
+    "top_response_dtos": [
+      {
+        "class": "Lcom/xingin/entities/z;",
+        "endpoints": 163
+      },
+      {
+        "class": "Lffc/a;",
+        "endpoints": 102
+      },
+      {
+        "class": "Lwra/b;",
+        "endpoints": 57
+      },
+      {
+        "class": "Lcom/xingin/account/entity/LoginResponse;",
+        "endpoints": 27
+      },
+      {
+        "class": "Lix0/q0;",
+        "endpoints": 26
+      },
+      {
+        "class": "Ln0b/a;",
+        "endpoints": 24
+      },
+      {
+        "class": "Lm0b/a;",
+        "endpoints": 22
+      },
+      {
+        "class": "Lcom/xingin/entities/y;",
+        "endpoints": 20
+      },
+      {
+        "class": "Lfz1/c;",
+        "endpoints": 19
+      },
+      {
+        "class": "Lg6d/w;",
+        "endpoints": 16
+      },
+      {
+        "class": "Lcom/xingin/net/gen/model/LoginLoginResponse;",
+        "endpoints": 14
+      },
+      {
+        "class": "Lm01/v;",
+        "endpoints": 12
+      },
+      {
+        "class": "Lb6d/y;",
+        "endpoints": 12
+      },
+      {
+        "class": "Lcom/xingin/account/entities/UserInfo;",
+        "endpoints": 10
+      },
+      {
+        "class": "Lcz0/k;",
+        "endpoints": 10
+      },
+      {
+        "class": "Lxb6/k2;",
+        "endpoints": 10
+      },
+      {
+        "class": "Lon2/h;",
+        "endpoints": 9
+      },
+      {
+        "class": "Lcom/xingin/dots/entities/history/DotsHistoryResponse;",
+        "endpoints": 9
+      },
+      {
+        "class": "Lcom/xingin/entities/NoteItemBean;",
+        "endpoints": 8
+      },
+      {
+        "class": "Lm01/y1;",
+        "endpoints": 8
+      },
+      {
+        "class": "Ljz4/p1;",
+        "endpoints": 8
+      },
+      {
+        "class": "Lcom/xingin/entities/WishBoardDetail;",
+        "endpoints": 8
+      },
+      {
+        "class": "Lky8/m;",
+        "endpoints": 7
+      },
+      {
+        "class": "Lcom/xingin/chatbase/bean/MessageBean;",
+        "endpoints": 7
+      },
+      {
+        "class": "Lfz1/i;",
+        "endpoints": 7
+      }
+    ]
+  },
+  "map_param_scan": {
+    "endpoints_with_map_param": 193,
+    "endpoints_querymap": 67,
+    "endpoints_fieldmap": 87,
+    "endpoints_headermap": 59,
+    "endpoint_map_resolved": 93,
+    "endpoint_map_unresolved": 100,
+    "unique_keys_all": 147,
+    "key_occurrences": 962,
+    "unique_keys_by_kind": {
+      "FieldMap": {
+        "unique": 74,
+        "occurrences": 673
+      },
+      "QueryMap": {
+        "unique": 80,
+        "occurrences": 196
+      },
+      "HeaderMap": {
+        "unique": 15,
+        "occurrences": 93
+      }
+    },
+    "top_keys": [
+      {
+        "key": "source",
+        "occurrences": 33
+      },
+      {
+        "key": "aaid",
+        "occurrences": 31
+      },
+      {
+        "key": "android_id",
+        "occurrences": 31
+      },
+      {
+        "key": "android_version",
+        "occurrences": 31
+      },
+      {
+        "key": "attribution_id",
+        "occurrences": 31
+      },
+      {
+        "key": "category",
+        "occurrences": 31
+      },
+      {
+        "key": "gaid",
+        "occurrences": 31
+      },
+      {
+        "key": "imei",
+        "occurrences": 31
+      },
+      {
+        "key": "imei_encrypted",
+        "occurrences": 31
+      },
+      {
+        "key": "install_time",
+        "occurrences": 31
+      },
+      {
+        "key": "mac",
+        "occurrences": 31
+      },
+      {
+        "key": "oaid",
+        "occurrences": 31
+      },
+      {
+        "key": "pasteboard",
+        "occurrences": 31
+      },
+      {
+        "key": "vaid",
+        "occurrences": 31
+      },
+      {
+        "key": "ruleId",
+        "occurrences": 29
+      },
+      {
+        "key": "after_register",
+        "occurrences": 28
+      },
+      {
+        "key": "acct_group_id",
+        "occurrences": 26
+      },
+      {
+        "key": "channel",
+        "occurrences": 26
+      },
+      {
+        "key": "idfa",
+        "occurrences": 18
+      },
+      {
+        "key": "idfv",
+        "occurrences": 18
+      },
+      {
+        "key": "client_public_key_base64",
+        "occurrences": 16
+      },
+      {
+        "key": "platform",
+        "occurrences": 10
+      },
+      {
+        "key": "Referer",
+        "occurrences": 10
+      },
+      {
+        "key": "data",
+        "occurrences": 9
+      },
+      {
+        "key": "autoActionBizType",
+        "occurrences": 8
+      },
+      {
+        "key": "carouselTarget",
+        "occurrences": 8
+      },
+      {
+        "key": "gdUuid",
+        "occurrences": 8
+      },
+      {
+        "key": "goodsDetailType",
+        "occurrences": 8
+      },
+      {
+        "key": "goodsFeedType",
+        "occurrences": 8
+      },
+      {
+        "key": "installedApp",
+        "occurrences": 8
+      },
+      {
+        "key": "loadSkuFromDB",
+        "occurrences": 8
+      },
+      {
+        "key": "shareFrom",
+        "occurrences": 8
+      },
+      {
+        "key": "trackId",
+        "occurrences": 8
+      },
+      {
+        "key": "key",
+        "occurrences": 8
+      },
+      {
+        "key": "value",
+        "occurrences": 8
+      },
+      {
+        "key": "note_id",
+        "occurrences": 6
+      },
+      {
+        "key": "Cookie",
+        "occurrences": 6
+      },
+      {
+        "key": "search_id",
+        "occurrences": 5
+      },
+      {
+        "key": "unbind_other_account",
+        "occurrences": 5
+      },
+      {
+        "key": "session_id",
+        "occurrences": 5
+      },
+      {
+        "key": "id",
+        "occurrences": 4
+      },
+      {
+        "key": "task_id",
+        "occurrences": 4
+      },
+      {
+        "key": "option_id",
+        "occurrences": 4
+      },
+      {
+        "key": "refresh_type",
+        "occurrences": 4
+      },
+      {
+        "key": "preview_ad",
+        "occurrences": 4
+      },
+      {
+        "key": "ext_params",
+        "occurrences": 4
+      },
+      {
+        "key": "allow_random",
+        "occurrences": 4
+      },
+      {
+        "key": "face_token",
+        "occurrences": 3
+      },
+      {
+        "key": "state_token",
+        "occurrences": 3
+      },
+      {
+        "key": "ai_mode",
+        "occurrences": 3
+      },
+      {
+        "key": "allow_rewrite",
+        "occurrences": 3
+      },
+      {
+        "key": "api_extra",
+        "occurrences": 3
+      },
+      {
+        "key": "api_merge_ab_flag",
+        "occurrences": 3
+      },
+      {
+        "key": "conversation_list",
+        "occurrences": 3
+      },
+      {
+        "key": "device_level",
+        "occurrences": 3
+      },
+      {
+        "key": "exp_infos",
+        "occurrences": 3
+      },
+      {
+        "key": "feed_oaid",
+        "occurrences": 3
+      },
+      {
+        "key": "filters",
+        "occurrences": 3
+      },
+      {
+        "key": "geo",
+        "occurrences": 3
+      },
+      {
+        "key": "is_optimize",
+        "occurrences": 3
+      }
+    ],
+    "keys_by_endpoint_count_hist": {
+      "10": 34,
+      "3": 7,
+      "0": 100,
+      "1": 30,
+      "7": 1,
+      "8": 1,
+      "2": 8,
+      "9": 7,
+      "4": 4,
+      "5": 1
+    },
+    "keys_by_kind_top": {
+      "FieldMap": [
+        {
+          "key": "aaid",
+          "occurrences": 29
+        },
+        {
+          "key": "android_id",
+          "occurrences": 29
+        },
+        {
+          "key": "android_version",
+          "occurrences": 29
+        },
+        {
+          "key": "attribution_id",
+          "occurrences": 29
+        },
+        {
+          "key": "category",
+          "occurrences": 29
+        },
+        {
+          "key": "gaid",
+          "occurrences": 29
+        },
+        {
+          "key": "imei",
+          "occurrences": 29
+        },
+        {
+          "key": "imei_encrypted",
+          "occurrences": 29
+        },
+        {
+          "key": "install_time",
+          "occurrences": 29
+        },
+        {
+          "key": "mac",
+          "occurrences": 29
+        },
+        {
+          "key": "oaid",
+          "occurrences": 29
+        },
+        {
+          "key": "pasteboard",
+          "occurrences": 29
+        },
+        {
+          "key": "vaid",
+          "occurrences": 29
+        },
+        {
+          "key": "source",
+          "occurrences": 28
+        },
+        {
+          "key": "after_register",
+          "occurrences": 26
+        },
+        {
+          "key": "ruleId",
+          "occurrences": 26
+        },
+        {
+          "key": "acct_group_id",
+          "occurrences": 24
+        },
+        {
+          "key": "channel",
+          "occurrences": 24
+        },
+        {
+          "key": "idfa",
+          "occurrences": 18
+        },
+        {
+          "key": "idfv",
+          "occurrences": 18
+        },
+        {
+          "key": "client_public_key_base64",
+          "occurrences": 16
+        },
+        {
+          "key": "data",
+          "occurrences": 9
+        },
+        {
+          "key": "key",
+          "occurrences": 8
+        },
+        {
+          "key": "value",
+          "occurrences": 8
+        },
+        {
+          "key": "note_id",
+          "occurrences": 6
+        }
+      ],
+      "QueryMap": [
+        {
+          "key": "platform",
+          "occurrences": 10
+        },
+        {
+          "key": "source",
+          "occurrences": 5
+        },
+        {
+          "key": "refresh_type",
+          "occurrences": 4
+        },
+        {
+          "key": "preview_ad",
+          "occurrences": 4
+        },
+        {
+          "key": "ruleId",
+          "occurrences": 3
+        },
+        {
+          "key": "ai_mode",
+          "occurrences": 3
+        },
+        {
+          "key": "allow_rewrite",
+          "occurrences": 3
+        },
+        {
+          "key": "api_extra",
+          "occurrences": 3
+        },
+        {
+          "key": "api_merge_ab_flag",
+          "occurrences": 3
+        },
+        {
+          "key": "conversation_list",
+          "occurrences": 3
+        },
+        {
+          "key": "device_level",
+          "occurrences": 3
+        },
+        {
+          "key": "exp_infos",
+          "occurrences": 3
+        },
+        {
+          "key": "ext_params",
+          "occurrences": 3
+        },
+        {
+          "key": "feed_oaid",
+          "occurrences": 3
+        },
+        {
+          "key": "filters",
+          "occurrences": 3
+        },
+        {
+          "key": "geo",
+          "occurrences": 3
+        },
+        {
+          "key": "is_optimize",
+          "occurrences": 3
+        },
+        {
+          "key": "is_out_of_china",
+          "occurrences": 3
+        },
+        {
+          "key": "keyword",
+          "occurrences": 3
+        },
+        {
+          "key": "known_signal",
+          "occurrences": 3
+        },
+        {
+          "key": "last_select_filter_from",
+          "occurrences": 3
+        },
+        {
+          "key": "load_type",
+          "occurrences": 3
+        },
+        {
+          "key": "loaded_ad",
+          "occurrences": 3
+        },
+        {
+          "key": "location_permission",
+          "occurrences": 3
+        },
+        {
+          "key": "note_ids",
+          "occurrences": 3
+        }
+      ],
+      "HeaderMap": [
+        {
+          "key": "Referer",
+          "occurrences": 10
+        },
+        {
+          "key": "autoActionBizType",
+          "occurrences": 8
+        },
+        {
+          "key": "carouselTarget",
+          "occurrences": 8
+        },
+        {
+          "key": "gdUuid",
+          "occurrences": 8
+        },
+        {
+          "key": "goodsDetailType",
+          "occurrences": 8
+        },
+        {
+          "key": "goodsFeedType",
+          "occurrences": 8
+        },
+        {
+          "key": "installedApp",
+          "occurrences": 8
+        },
+        {
+          "key": "loadSkuFromDB",
+          "occurrences": 8
+        },
+        {
+          "key": "shareFrom",
+          "occurrences": 8
+        },
+        {
+          "key": "trackId",
+          "occurrences": 8
+        },
+        {
+          "key": "Cookie",
+          "occurrences": 6
+        },
+        {
+          "key": "request-by-h5-api-prefetch",
+          "occurrences": 2
+        },
+        {
+          "key": "rn-name",
+          "occurrences": 1
+        },
+        {
+          "key": "rn-version",
+          "occurrences": 1
+        },
+        {
+          "key": "alipayCertificated",
+          "occurrences": 1
+        }
+      ]
+    }
+  },
+  "categories": {
+    "其他": {
+      "endpoints": 815,
+      "req_dto": 152,
+      "resp_dto": 512,
+      "querymap": 41,
+      "fieldmap": 24,
+      "headermap": 51
+    },
+    "直播": {
+      "endpoints": 779,
+      "req_dto": 74,
+      "resp_dto": 476,
+      "querymap": 1,
+      "fieldmap": 2,
+      "headermap": 1
+    },
+    "消息": {
+      "endpoints": 429,
+      "req_dto": 71,
+      "resp_dto": 268,
+      "querymap": 3,
+      "fieldmap": 3,
+      "headermap": 0
+    },
+    "电商": {
+      "endpoints": 398,
+      "req_dto": 82,
+      "resp_dto": 215,
+      "querymap": 5,
+      "fieldmap": 0,
+      "headermap": 7
+    },
+    "用户": {
+      "endpoints": 366,
+      "req_dto": 32,
+      "resp_dto": 309,
+      "querymap": 9,
+      "fieldmap": 52,
+      "headermap": 0
+    },
+    "笔记详情及操作": {
+      "endpoints": 210,
+      "req_dto": 15,
+      "resp_dto": 166,
+      "querymap": 0,
+      "fieldmap": 3,
+      "headermap": 0
+    },
+    "推荐": {
+      "endpoints": 148,
+      "req_dto": 33,
+      "resp_dto": 112,
+      "querymap": 5,
+      "fieldmap": 3,
+      "headermap": 0
+    },
+    "搜索": {
+      "endpoints": 132,
+      "req_dto": 15,
+      "resp_dto": 107,
+      "querymap": 2,
+      "fieldmap": 0,
+      "headermap": 0
+    },
+    "评论": {
+      "endpoints": 76,
+      "req_dto": 21,
+      "resp_dto": 62,
+      "querymap": 1,
+      "fieldmap": 0,
+      "headermap": 0
+    }
+  },
+  "limitations": [
+    "Static Retrofit declaration + DEX analysis only; does not prove runtime execution, server availability, base URL, required auth or response contents.",
+    "Response DTO is resolved from the generic method Signature (Observable/Single/Call/Response/vec.b wrappers stripped); raw (non-generic) return types remain unresolved.",
+    "JSON keys are taken from field annotations (@od.c relocated SerializedName, Moshi @Json, kotlinx SerialName, fastjson JSONField) and fall back to the raw field name when unannotated.",
+    "QueryMap/FieldMap/HeaderMap keys are recovered from static const-string -> Map.put() call sites in DEX callers of each endpoint; dynamically built keys (variables, loops, helpers >1 call deep) are not recovered.",
+    "App-vs-library classification uses a package prefix list; obfuscated third-party packages are treated as app classes."
+  ],
+  "elapsed_seconds": 5.0
+}

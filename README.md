@@ -40,17 +40,20 @@
 
 > 以下动图、高清视频与截图均采自本地 Web 控制台实机全链路录屏（从零创建 **Galaxy S25 Ultra · Android 15** 纯虚拟设备 → 代理池自动识别 `SOCKS5H` → `406 → K64` 冷启动激活 → 密码登录 200 & `SSK` 解密 → 会话校验 → 笔记搜索图文可视化 → 评论 & 作者资料浏览），**图中手机号、`SID`、`id_token`、`SSK` 等敏感字段均已打码脱敏**。
 
-### 全链路动图预览 & 完整高清录屏
+### 完整 2 分钟高清实录视频（GitHub 原生在线播放）
+
+https://github.com/user-attachments/assets/5ab9343f-22e7-4e2c-8f1f-6cb4375eb5ea
+
+<details>
+<summary>展开查看：快速动图预览（GIF）与本地离线 MP4 链接</summary>
 
 <p align="center">
-  <img src="./docs/assets/demo-preview.gif" alt="XHS 9.57.0 纯协议 Web 控制台全链路演示" width="880" />
+  <img src="./docs/assets/demo-preview.gif" alt="XHS 9.57.0 纯协议 Web 控制台全链路动图预览" width="860" />
 </p>
 
-<p align="center">
-  <a href="./docs/assets/demo-hd.mp4"><strong>▶ 查看完整 2 分钟高清实录视频（MP4 · 2.4 MB · 已脱敏）</strong></a>
-  &nbsp;·&nbsp;
-  <sub>上传至 GitHub 时，可将 <code>docs/assets/demo-hd.mp4</code> 直接拖入 GitHub README/Release 编辑框生成原生在线播放器</sub>
-</p>
+- 本地离线高清视频：[docs/assets/demo-hd.mp4](./docs/assets/demo-hd.mp4)（2.4 MB · 1152×998 H.264 · 已脱敏）
+
+</details>
 
 ### 控制台核心页面截图
 
